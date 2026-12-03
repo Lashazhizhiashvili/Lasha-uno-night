@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card night</title>
+<style>
+  :root {
+    --bg: #16201f; --panel: #1f2e2c; --line: #33474400; --ink: #f2efe6; --mute: #98aea8;
+    --red: #d6453d; --yellow: #e6ab27; --green: #3a9a58; --blue: #3a6dc2; --wild: #2b2b34;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  button, input { font: inherit; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 2rem; margin: 8px 0 20px; letter-spacing: -0.02em; }
+  .panel { background: var(--panel); border-radius: 14px; padding: 20px; max-width: 420px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  label { display: block; color: var(--mute); margin: 14px 0 6px; font-size: .9rem; }
+  input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 2px solid #3a4f4b;
+    background: #162220; color: var(--ink); }
+  input:focus-visible, button:focus-visible { outline: 3px solid #f2efe6; outline-offset: 2px; }
+  .btn { padding: 11px 18px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 700;
+    background: var(--ink); color: #14201e; }
+  .btn.alt { background: #33474a; color: var(--ink); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .code { font-size: 3rem; font-weight: 800; letter-spacing: .25em; margin: 4px 0 12px; }
+  ul.people { list-style: none; padding: 0; margin: 0 0 16px; }
+  ul.people li { padding: 8px 0; border-bottom: 1px solid #2f4440; }
+  .off { color: var(--mute); }
+
+  .opps { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .opp { background: var(--panel); border-radius: 12px; padding: 10px 14px; min-width: 120px;
+    border: 3px solid transparent; }
+  .opp.turn { border-color: var(--ink); }
+  .opp .n { font-weight: 700; }
+  .opp .c { color: var(--mute); font-size: .9rem; }
+  .opp .catch { margin-top: 6px; padding: 4px 10px; border-radius: 8px; border: 0; background: var(--red);
+    color: #fff; font-weight: 700; cursor: pointer; }
+
+  .center { display: flex; gap: 28px; align-items: center; justify-content: center; margin: 24px 0; }
+  .status { text-align: center; min-height: 1.6em; font-size: 1.15rem; font-weight: 700; }
+  .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px;
+    vertical-align: -1px; }
+
+  .card { width: 78px; height: 116px; border-radius: 12px; border: 4px solid #fff; color: #fff;
+    display: grid; place-items: center; font-size: 2rem; font-weight: 800; position: relative;
+    background: var(--wild); flex: none; user-select: none; }
+  .card small { position: absolute; top: 4px; left: 7px; font-size: .9rem; }
+  .card small:last-child { top: auto; left: auto; bottom: 4px; right: 7px; transform: rotate(180deg); }
+  .card.red { background: var(--red); } .card.yellow { background: var(--yellow); color: #2a2208; }
+  .card.green { background: var(--green); } .card.blue { background: var(--blue); }
+  .card.wild { background: conic-gradient(var(--red) 0 25%, var(--yellow) 0 50%, var(--green) 0 75%, var(--blue) 0); }
+  .card.back { background: #2a2a34; font-size: 1rem; }
+  .card.big { width: 98px; height: 146px; font-size: 2.6rem; }
+
+  .hand { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
+  .hand button.card { cursor: pointer; padding: 0; transition: transform .12s; }
+  .hand button.card.ok:hover { transform: translateY(-10px); }
+  .hand button.card:not(.ok) { opacity: .45; cursor: default; }
+  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .picker { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+  .picker button { width: 56px; height: 56px; border-radius: 50%; border: 4px solid #fff; cursor: pointer; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--red);
+    color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; }
+  @media (prefers-reduced-motion: reduce) { .hand button.card { transition: none; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const rid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+};
+let pid = store.get('pid'); if (!pid) { pid = rid(); store.set('pid', pid); }
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COLORS = ['red', 'yellow', 'green', 'blue'];
+const SYMBOL = { skip: '⊘', reverse: '⇄', draw2: '+2', wild: '★', wild4: '+4' };
+const sym = (c) => SYMBOL[c.value] || c.value;
+
+const socket = io();
+let state = null, pendingWild = null;
+const app = document.getElementById('app');
+
+socket.on('connect', () => {
+  const code = store.get('room'), name = store.get('name');
+  if (code && name) socket.emit('join', { code, name, pid });
+});
+socket.on('state', (s) => { state = s; store.set('room', s.code); pendingWild = null; render(); });
+socket.on('room-missing', () => { store.set('room', null); state = null; render(); });
+socket.on('error-msg', toast);
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.id); toast.id = setTimeout(() => (t.style.display = 'none'), 2500);
+}
+
+function render() {
+  if (!state) return renderHome();
+  if (!state.game) return renderLobby();
+  renderTable();
+}
+
+function renderHome() {
+  app.innerHTML = `
+    <h1>Card night</h1>
+    <div class="panel">
+      <label for="name">Your name</label>
+      <input id="name" maxlength="16" value="${esc(store.get('name') || '')}" autocomplete="nickname">
+      <div style="margin-top:18px"><button class="btn" id="create">Create a room</button></div>
+      <label for="code">Or join with a room code</label>
+      <div class="row">
+        <input id="code" maxlength="4" style="width:120px;text-transform:uppercase" autocomplete="off">
+        <button class="btn alt" id="join">Join room</button>
+      </div>
+    </div>`;
+  const name = () => {
+    const v = document.getElementById('name').value.trim();
+    if (!v) { toast('Enter your name first'); return null; }
+    store.set('name', v); return v;
+  };
+  document.getElementById('create').onclick = () => { const n = name(); if (n) socket.emit('create', { name: n, pid }); };
+  document.getElementById('join').onclick = () => {
+    const n = name(), code = document.getElementById('code').value.trim().toUpperCase();
+    if (n && code) socket.emit('join', { code, name: n, pid });
+  };
+}
+
+function renderLobby() {
+  const host = state.hostId === state.youId;
+  app.innerHTML = `
+    <h1>Waiting for players</h1>
+    <div class="panel">
+      <div class="off">Room code. Share it with your friends</div>
+      <div class="code">${esc(state.code)}</div>
+      <ul class="people">${state.lobby.map((p) =>
+        `<li class="${p.connected ? '' : 'off'}">${esc(p.name)}${p.id === state.hostId ? ' (host)' : ''}${p.id === state.youId ? ' (you)' : ''}</li>`).join('')}</ul>
+      ${host
+        ? `<button class="btn" id="start" ${state.lobby.length < 2 ? 'disabled' : ''}>Start game</button>`
+        : '<div class="off">The host will start the game.</div>'}
+    </div>`;
+  const b = document.getElementById('start');
+  if (b) b.onclick = () => socket.emit('start');
+}
+
+const canPlay = (g, c) => {
+  if (g.status !== 'playing' || g.current !== state.youId) return false;
+  if (g.drawnId !== null && c.id !== g.drawnId) return false;
+  return c.color === 'wild' || c.color === g.color || c.value === g.top.value;
+};
+
+function renderTable() {
+  const g = state.game, myTurn = g.current === state.youId && g.status === 'playing';
+  const order = (c) => COLORS.indexOf(c.color) + (c.color === 'wild' ? 10 : 0);
+  const hand = [...g.hand].sort((a, b) => order(a) - order(b) || String(a.value).localeCompare(b.value, undefined, { numeric: true }));
+  const host = state.hostId === state.youId;
+  const winner = g.players.find((p) => p.id === g.winner);
+  const turnName = g.players.find((p) => p.id === g.current)?.name;
+
+  let status;
+  if (g.status === 'finished') status = winner.id === state.youId ? 'You won!' : `${esc(winner.name)} won`;
+  else if (myTurn) status = g.drawnId !== null ? 'Play the card you drew, or pass' : 'Your turn';
+  else status = `${esc(turnName)} is playing`;
+
+  app.innerHTML = `
+    <div class="opps">${g.players.filter((p) => p.id !== state.youId).map((p) => `
+      <div class="opp ${p.id === g.current && g.status === 'playing' ? 'turn' : ''}">
+        <div class="n">${esc(p.name)}</div>
+        <div class="c">${p.count} card${p.count === 1 ? '' : 's'}${p.saidUno ? ' · UNO' : ''}</div>
+        ${g.canCatch === p.id ? `<button class="catch" data-catch="${esc(p.id)}">Catch!</button>` : ''}
+      </div>`).join('')}</div>
+
+    <div class="center">
+      <button class="card back big" id="draw" aria-label="Draw a card" ${myTurn && g.drawnId === null ? '' : 'disabled'}>
+        ${g.drawCount}</button>
+      <div class="card big ${g.top.color}"><small>${sym(g.top)}</small>${sym(g.top)}<small>${sym(g.top)}</small></div>
+    </div>
+    <div class="status">${status}<br>
+      <span class="off" style="font-weight:400"><span class="swatch" style="background:var(--${g.color})"></span>Current color: ${g.color}</span></div>
+
+    ${pendingWild !== null ? `<div class="picker" role="group" aria-label="Choose a color">${COLORS.map((c) =>
+      `<button data-color="${c}" style="background:var(--${c})" aria-label="${c}"></button>`).join('')}</div>` : ''}
+
+    <div class="hand">${hand.map((c) => `
+      <button class="card ${c.color} ${canPlay(g, c) ? 'ok' : ''}" data-id="${c.id}"
+        aria-label="${c.color} ${c.value}"><small>${sym(c)}</small>${sym(c)}<small>${sym(c)}</small></button>`).join('')}</div>
+
+    <div class="actions">
+      <button class="btn alt" id="pass" ${myTurn && g.drawnId !== null ? '' : 'disabled'}>Pass</button>
+      <button class="btn" id="uno" ${g.hand.length <= 2 && g.status === 'playing' ? '' : 'disabled'}>UNO!</button>
+      ${g.status === 'finished' && host ? '<button class="btn" id="again">Play again</button>' : ''}
+    </div>`;
+
+  document.getElementById('draw').onclick = () => socket.emit('draw');
+  document.getElementById('pass').onclick = () => socket.emit('pass');
+  document.getElementById('uno').onclick = () => socket.emit('say-uno');
+  const again = document.getElementById('again'); if (again) again.onclick = () => socket.emit('start');
+  app.querySelectorAll('[data-catch]').forEach((b) => (b.onclick = () => socket.emit('catch-uno', { targetId: b.dataset.catch })));
+  app.querySelectorAll('[data-color]').forEach((b) => (b.onclick = () => {
+    socket.emit('play', { cardId: pendingWild, color: b.dataset.color }); pendingWild = null;
+  }));
+  app.querySelectorAll('.hand [data-id]').forEach((b) => (b.onclick = () => {
+    const c = g.hand.find((x) => x.id === Number(b.dataset.id));
+    if (!canPlay(g, c)) return;
+    if (c.color === 'wild') { pendingWild = c.id; renderTable(); }
+    else socket.emit('play', { cardId: c.id });
+  }));
+}
+
+render();
+</script>
+</body>
+</html>

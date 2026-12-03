@@ -1,0 +1,127 @@
+import express from 'express';
+import { createServer } from 'node:http';
+import { Server } from 'socket.io';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as G from './game.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+app.use(express.static(path.join(__dirname, '..', 'public')));
+const http = createServer(app);
+const io = new Server(http);
+
+// code -> { code, hostId, players: [{ id, name, socketId, connected }], game }
+const rooms = new Map();
+
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O
+function makeCode() {
+  let code;
+  do {
+    code = Array.from({ length: 4 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
+  } while (rooms.has(code));
+  return code;
+}
+
+function broadcast(room) {
+  for (const p of room.players) {
+    if (!p.connected) continue;
+    io.to(p.socketId).emit('state', {
+      code: room.code,
+      hostId: room.hostId,
+      youId: p.id,
+      lobby: room.players.map(({ id, name, connected }) => ({ id, name, connected })),
+      game: room.game ? G.viewFor(room.game, p.id) : null,
+    });
+  }
+}
+
+const cleanName = (s) => String(s || '').trim().slice(0, 16) || 'Player';
+
+io.on('connection', (socket) => {
+  const roomOf = () => rooms.get(socket.data.code);
+  const guard = (fn) => (payload = {}) => {
+    try {
+      fn(payload);
+    } catch (e) {
+      if (e instanceof G.GameError) socket.emit('error-msg', e.message);
+      else {
+        console.error(e);
+        socket.emit('error-msg', 'Something went wrong');
+      }
+    }
+  };
+  const attach = (room, player) => {
+    player.socketId = socket.id;
+    player.connected = true;
+    socket.data.code = room.code;
+    socket.data.pid = player.id;
+    socket.join(room.code);
+    broadcast(room);
+  };
+
+  socket.on('create', guard(({ name, pid }) => {
+    if (!pid) throw new G.GameError('Missing player id');
+    const room = { code: makeCode(), hostId: pid, players: [], game: null };
+    const player = { id: pid, name: cleanName(name), socketId: socket.id, connected: true };
+    room.players.push(player);
+    rooms.set(room.code, room);
+    attach(room, player);
+  }));
+
+  socket.on('join', guard(({ code, name, pid }) => {
+    const room = rooms.get(String(code || '').toUpperCase());
+    if (!room) {
+      socket.emit('room-missing');
+      return;
+    }
+    let player = room.players.find((p) => p.id === pid);
+    if (!player) {
+      if (room.game && room.game.status === 'playing') throw new G.GameError('That game has already started');
+      if (room.players.length >= 10) throw new G.GameError('Room is full');
+      player = { id: pid, name: cleanName(name), socketId: socket.id, connected: true };
+      room.players.push(player);
+    }
+    attach(room, player);
+  }));
+
+  socket.on('start', guard(() => {
+    const room = roomOf();
+    if (!room || room.hostId !== socket.data.pid) throw new G.GameError('Only the host can start');
+    if (room.game && room.game.status === 'playing') return;
+    const here = room.players.filter((p) => p.connected);
+    room.game = G.createGame(here.map(({ id, name }) => ({ id, name })));
+    broadcast(room);
+  }));
+
+  const act = (fn) => guard((payload) => {
+    const room = roomOf();
+    if (!room || !room.game) throw new G.GameError('No game in progress');
+    fn(room.game, socket.data.pid, payload);
+    broadcast(room);
+  });
+
+  socket.on('play', act((g, pid, { cardId, color }) => G.playCard(g, pid, cardId, color)));
+  socket.on('draw', act((g, pid) => G.drawCard(g, pid)));
+  socket.on('pass', act((g, pid) => G.passTurn(g, pid)));
+  socket.on('say-uno', act((g, pid) => G.sayUno(g, pid)));
+  socket.on('catch-uno', act((g, pid, { targetId }) => G.catchUno(g, pid, targetId)));
+
+  socket.on('disconnect', () => {
+    const room = roomOf();
+    if (!room) return;
+    const player = room.players.find((p) => p.id === socket.data.pid);
+    if (!player || player.socketId !== socket.id) return;
+    player.connected = false;
+    if (!room.game) {
+      // In the lobby, leaving removes you. In a game you keep your seat so you can reconnect.
+      room.players = room.players.filter((p) => p !== player);
+      if (room.hostId === player.id && room.players[0]) room.hostId = room.players[0].id;
+    }
+    if (room.players.every((p) => !p.connected)) rooms.delete(room.code);
+    else broadcast(room);
+  });
+});
+
+const port = process.env.PORT || 3000;
+http.listen(port, () => console.log(`Listening on http://localhost:${port}`));
