@@ -45,7 +45,11 @@ export function createGame(players, rng = Math.random) {
     current: 0,
     direction: 1,
     drawnId: null, // card just drawn this turn (the only one that may be played)
+    pending: 0, // stacked +2/+4 the next player must answer or draw
+    pendingKind: null,
     unoVulnerable: null, // player id who can be caught for not saying UNO
+    awaitSwap: null, // player id who played a 7 and still has to pick who to swap with
+    lastSwap: null, // { seq, moves: [[fromId, toId], ...] } the last hands that changed owner, so clients can animate it
     status: 'playing',
     winner: null,
   };
@@ -89,20 +93,43 @@ function requireTurn(game, playerId) {
   return p;
 }
 
-export function playCard(game, playerId, cardId, chosenColor, rng = Math.random) {
-  const p = requireTurn(game, playerId);
+export function playCard(game, playerId, cardId, chosenColor, target, rng = Math.random) {
+  if (game.status !== 'playing') throw new GameError('The game is over');
+  if (game.awaitSwap) throw new GameError('Waiting for a 7 swap');
+  const idx = game.players.findIndex((x) => x.id === playerId);
+  const p = game.players[idx];
+  if (!p) throw new GameError('You are not in this game');
   const card = p.hand.find((c) => c.id === cardId);
   if (!card) throw new GameError('You do not have that card');
-  if (game.drawnId !== null && card.id !== game.drawnId) {
-    throw new GameError('You can only play the card you just drew');
+  const top = topCard(game);
+  const jump = idx !== game.current;
+  if (jump) {
+    // Jump-In: an identical card (same color and value) can be played out of turn
+    if (game.pending) throw new GameError('Jump-In is not allowed now');
+    if (card.color !== top.color || card.value !== top.value) throw new GameError('Jump-In needs an identical card');
+  } else if (game.pending) {
+    // Stacking: answer +2 with +2, or +4 with +4, otherwise draw
+    if (card.value !== game.pendingKind) throw new GameError('Stack another +' + (game.pendingKind === 'draw2' ? '2' : '4') + ' or draw');
+  } else {
+    if (game.drawnId !== null && card.id !== game.drawnId) throw new GameError('You can only play the card you just drew');
+    if (!isPlayable(game, card)) throw new GameError('That card cannot be played now');
   }
-  if (!isPlayable(game, card)) throw new GameError('That card cannot be played now');
   if (card.color === 'wild' && !COLORS.includes(chosenColor)) throw new GameError('Choose a color');
+  let swapWith = null;
+  // A 7 may name its target now, or be placed first and the target picked afterwards with chooseSwap
+  if (card.value === '7' && target != null) {
+    swapWith = game.players.find((x) => x.id === target);
+    if (!swapWith || swapWith.id === playerId) throw new GameError('Choose a player to swap hands with');
+  }
 
   p.hand = p.hand.filter((c) => c.id !== cardId);
   game.discard.push(card);
   game.color = card.color === 'wild' ? chosenColor : card.color;
   game.unoVulnerable = null;
+  if (jump) {
+    game.current = idx;
+    game.drawnId = null;
+  }
 
   if (p.hand.length === 0) {
     game.status = 'finished';
@@ -121,21 +148,92 @@ export function playCard(game, playerId, cardId, chosenColor, rng = Math.random)
       advance(game, game.players.length === 2 ? 2 : 1); // acts like skip with 2 players
       break;
     case 'draw2':
-      takeCards(game, playerAt(game, 1), 2, rng);
-      advance(game, 2);
-      break;
     case 'wild4':
-      takeCards(game, playerAt(game, 1), 4, rng);
-      advance(game, 2);
+      game.pending += card.value === 'draw2' ? 2 : 4;
+      game.pendingKind = card.value;
+      advance(game, 1);
+      // A victim who can't stack takes the cards straight away (the client deals them in one by one)
+      // and loses the turn; one who can stack keeps the choice.
+      {
+        const v = game.players[game.current];
+        if (!v.hand.some((c) => c.value === game.pendingKind)) {
+          takeCards(game, v, game.pending, rng);
+          game.pending = 0;
+          game.pendingKind = null;
+          advance(game, 1);
+        }
+      }
       break;
+    case '7': {
+      if (!swapWith) {
+        game.awaitSwap = p.id;
+        syncUno(game);
+        return game;
+      }
+      swapHands(game, p, swapWith);
+      advance(game, 1);
+      break;
+    }
+    case '0': {
+      const n = game.players.length;
+      const hands = game.players.map((x) => x.hand);
+      const from = game.players.map((x, i) => game.players[(((i - game.direction) % n) + n) % n].id);
+      game.players.forEach((x, i) => (x.hand = hands[(((i - game.direction) % n) + n) % n]));
+      noteSwap(game, game.players.map((x, i) => [from[i], x.id]));
+      game.unoVulnerable = null;
+      game.players.forEach((x) => (x.saidUno = false));
+      advance(game, 1);
+      break;
+    }
     default:
       advance(game, 1);
   }
+  syncUno(game);
   return game;
+}
+
+function noteSwap(game, moves) {
+  game.lastSwap = { seq: ((game.lastSwap && game.lastSwap.seq) || 0) + 1, moves };
+}
+
+function swapHands(game, a, b) {
+  [a.hand, b.hand] = [b.hand, a.hand];
+  game.unoVulnerable = null;
+  game.players.forEach((x) => (x.saidUno = false));
+  noteSwap(game, [[a.id, b.id], [b.id, a.id]]);
+}
+
+// The player who placed a 7 picks who to swap hands with; then play moves on.
+export function chooseSwap(game, playerId, target) {
+  if (game.status !== 'playing') throw new GameError('The game is over');
+  if (game.awaitSwap !== playerId) throw new GameError('There is nothing to swap');
+  const p = game.players.find((x) => x.id === playerId);
+  const other = game.players.find((x) => x.id === target);
+  if (!other || other.id === playerId) throw new GameError('Choose a player to swap hands with');
+  swapHands(game, p, other);
+  game.awaitSwap = null;
+  advance(game, 1);
+  syncUno(game);
+  return game;
+}
+
+// UNO is called automatically: whoever is down to one card has said it, so nobody can be caught.
+function syncUno(game) {
+  game.players.forEach((x) => (x.saidUno = x.hand.length === 1));
+  game.unoVulnerable = null;
 }
 
 export function drawCard(game, playerId, rng = Math.random) {
   const p = requireTurn(game, playerId);
+  if (game.awaitSwap) throw new GameError('Waiting for a 7 swap');
+  if (game.pending) {
+    takeCards(game, p, game.pending, rng);
+    game.pending = 0;
+    game.pendingKind = null;
+    advance(game, 1);
+    syncUno(game);
+    return game;
+  }
   if (game.drawnId !== null) throw new GameError('You already drew. Play that card or pass');
   game.unoVulnerable = null;
   const before = p.hand.length;
@@ -143,11 +241,13 @@ export function drawCard(game, playerId, rng = Math.random) {
   const drew = p.hand.length > before ? p.hand[p.hand.length - 1] : null;
   if (drew && isPlayable(game, drew)) game.drawnId = drew.id;
   else advance(game, 1);
+  syncUno(game);
   return game;
 }
 
 export function passTurn(game, playerId) {
   requireTurn(game, playerId);
+  if (game.awaitSwap) throw new GameError('Waiting for a 7 swap');
   if (game.drawnId === null) throw new GameError('Draw a card before passing');
   game.unoVulnerable = null;
   advance(game, 1);
@@ -190,9 +290,13 @@ export function viewFor(game, playerId) {
     current: game.players[game.current].id,
     direction: game.direction,
     drawnId: game.drawnId,
+    pending: game.pending,
+    pendingKind: game.pendingKind,
     drawCount: game.drawPile.length,
     status: game.status,
     winner: game.winner,
     canCatch: game.unoVulnerable,
+    awaitSwap: game.awaitSwap,
+    lastSwap: game.lastSwap,
   };
 }

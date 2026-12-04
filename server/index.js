@@ -23,6 +23,11 @@ function makeCode() {
   return code;
 }
 
+function withAvatars(room, v) {
+  v.players = v.players.map((x) => ({ ...x, avatar: (room.players.find((r) => r.id === x.id) || {}).avatar || '' }));
+  return v;
+}
+
 function broadcast(room) {
   for (const p of room.players) {
     if (!p.connected) continue;
@@ -30,12 +35,14 @@ function broadcast(room) {
       code: room.code,
       hostId: room.hostId,
       youId: p.id,
-      lobby: room.players.map(({ id, name, connected }) => ({ id, name, connected })),
-      game: room.game ? G.viewFor(room.game, p.id) : null,
+      lobby: room.players.map(({ id, name, avatar, connected }) => ({ id, name, avatar, connected })),
+      game: room.game ? withAvatars(room, G.viewFor(room.game, p.id)) : null,
     });
   }
 }
 
+const REACTIONS = 16; // length of REACTIONS in public/index.html
+const cleanAvatar =(s) => String(s || '').slice(0, 8);
 const cleanName = (s) => String(s || '').trim().slice(0, 16) || 'Player';
 
 io.on('connection', (socket) => {
@@ -60,16 +67,16 @@ io.on('connection', (socket) => {
     broadcast(room);
   };
 
-  socket.on('create', guard(({ name, pid }) => {
+  socket.on('create', guard(({ name, pid, avatar }) => {
     if (!pid) throw new G.GameError('Missing player id');
     const room = { code: makeCode(), hostId: pid, players: [], game: null };
-    const player = { id: pid, name: cleanName(name), socketId: socket.id, connected: true };
+    const player = { id: pid, name: cleanName(name), avatar: cleanAvatar(avatar), socketId: socket.id, connected: true };
     room.players.push(player);
     rooms.set(room.code, room);
     attach(room, player);
   }));
 
-  socket.on('join', guard(({ code, name, pid }) => {
+  socket.on('join', guard(({ code, name, pid, avatar }) => {
     const room = rooms.get(String(code || '').toUpperCase());
     if (!room) {
       socket.emit('room-missing');
@@ -79,7 +86,7 @@ io.on('connection', (socket) => {
     if (!player) {
       if (room.game && room.game.status === 'playing') throw new G.GameError('That game has already started');
       if (room.players.length >= 10) throw new G.GameError('Room is full');
-      player = { id: pid, name: cleanName(name), socketId: socket.id, connected: true };
+      player = { id: pid, name: cleanName(name), avatar: cleanAvatar(avatar), socketId: socket.id, connected: true };
       room.players.push(player);
     }
     attach(room, player);
@@ -101,11 +108,23 @@ io.on('connection', (socket) => {
     broadcast(room);
   });
 
-  socket.on('play', act((g, pid, { cardId, color }) => G.playCard(g, pid, cardId, color)));
+  socket.on('play', act((g, pid, { cardId, color, target }) => G.playCard(g, pid, cardId, color, target)));
+  socket.on('swap', act((g, pid, { target }) => G.chooseSwap(g, pid, target)));
   socket.on('draw', act((g, pid) => G.drawCard(g, pid)));
   socket.on('pass', act((g, pid) => G.passTurn(g, pid)));
   socket.on('say-uno', act((g, pid) => G.sayUno(g, pid)));
   socket.on('catch-uno', act((g, pid, { targetId }) => G.catchUno(g, pid, targetId)));
+
+  // Emoji / quick-chat: only an index into the client's fixed list, so nobody can send arbitrary text.
+  socket.on('react', ({ i } = {}) => {
+    const room = roomOf();
+    const n = Number(i);
+    if (!room || !Number.isInteger(n) || n < 0 || n >= REACTIONS) return;
+    const now = Date.now();
+    if (now - (socket.data.lastReact || 0) < 800) return;
+    socket.data.lastReact = now;
+    io.to(room.code).emit('react', { pid: socket.data.pid, i: n });
+  });
 
   socket.on('disconnect', () => {
     const room = roomOf();

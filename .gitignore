@@ -1,2 +1,4 @@
 node_modules
 .env
+# reference photos for /?compare (not part of the game)
+public/_compare/
