@@ -46,7 +46,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
 .card b{position:relative;font-weight:400;font-style:italic;text-shadow:0 2px 0 rgba(0,0,0,.18)}.card.wild b{text-shadow:0 3px 0 #000}
 .card i{position:absolute;z-index:1;top:5%;left:9%;font:400 calc(var(--cw)*.22)/1 var(--disp);font-style:italic;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .card i:last-child{top:auto;left:auto;bottom:5%;right:9%;rotate:180deg}
-.card.back{--c:rgb(0,1,0)}.card.back::before{inset:14% 4%;background:rgb(255,33,40);rotate:-35deg;box-shadow:inset 0 0 0 calc(var(--cw)*.025) #8e130c}
+.card.back{--c:rgb(0,0,0)}.card.back::before{inset:14% 4%;background:rgb(219,6,36);rotate:-35deg;box-shadow:inset 0 0 0 calc(var(--cw)*.025) #8e130c}
 .card.back::after{content:'LASHA';position:absolute;inset:0;display:grid;place-items:center;rotate:-28deg;font:400 calc(var(--cw)*.27)/1 var(--disp);color:rgb(227,202,58);-webkit-text-stroke:calc(var(--cw)*.035) #111;paint-order:stroke fill;text-shadow:0 2px 0 #111}
 .card.back b{display:none}
 .card.big{--cw:clamp(80px,17vw,120px)}
@@ -123,6 +123,11 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
 #c3{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:0;touch-action:manipulation}
 body.tbl #c3{display:block}
 /* a thin layer of embers in front of the arena, so they float over it as well as behind it */
+/* focus on the middle: the background is softly blurred outside the table and more so in the corners
+   (sits above the background but under the 3D canvas, so the table, cards and players stay sharp) */
+.focus{position:fixed;inset:0;pointer-events:none;z-index:-1;display:none}body.tbl .focus{display:block}
+#focus1{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);-webkit-mask:radial-gradient(ellipse 60% 56% at 50% 47%,transparent 55%,#000 88%);mask:radial-gradient(ellipse 60% 56% at 50% 47%,transparent 55%,#000 88%)}
+#focus2{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);-webkit-mask:radial-gradient(ellipse 72% 72% at 50% 47%,transparent 72%,#000 100%);mask:radial-gradient(ellipse 72% 72% at 50% 47%,transparent 72%,#000 100%)}
 .bg.fg{z-index:1;display:none}.bg.fg::before,.bg.fg::after{display:none}body.tbl .bg.fg{display:block}
 body.tbl #app{position:fixed;inset:0;max-width:none;z-index:2;pointer-events:none;justify-content:space-between}
 body.tbl .status,body.tbl .actions,.scrim{pointer-events:auto}
@@ -352,13 +357,60 @@ body{background:radial-gradient(ellipse 60% 55% at 8% 6%,#6c0508 0,transparent 7
 .hud .aura u:nth-of-type(6){left:70%;top:18%;animation-delay:-2.65s}
 .hud .aura u:nth-of-type(7){left:78%;top:30%;animation-delay:-3.18s}
 .hud .aura u:nth-of-type(8){left:62%;top:15%;animation-delay:-3.71s}
-/* brighter turn shine, so it stands out from the orange table: a white-hot core, a stronger lemon starburst and a bright edge glow */
-.hud .aura::before{background:radial-gradient(circle,#fff 0,#fffde8 12%,rgba(255,250,150,.95) 22%,rgba(255,236,60,.7) 32%,rgba(255,226,40,.28) 44%,rgba(255,220,0,0) 58%)!important}
-.hud .aura em:nth-of-type(1){background:radial-gradient(circle,#fffef0 0,rgba(255,250,120,.95) 22%,rgba(255,240,60,.6) 38%,rgba(255,230,0,0) 56%)!important;filter:drop-shadow(0 0 4px #fff)}
-.hud .aura em:nth-of-type(2){background:radial-gradient(circle,#fff 0,rgba(255,255,200,.9) 26%,rgba(255,248,120,.45) 44%,rgba(255,240,0,0) 60%)!important}
-.hud .aura em:nth-of-type(3){background:repeating-conic-gradient(rgba(255,255,220,.85) 0 4deg,transparent 4deg 15deg)!important}
-.hud .aura i:nth-of-type(1){background:radial-gradient(ellipse 50% 50%,rgba(255,252,180,.95),rgba(255,240,80,.5) 45%,rgba(255,230,0,0) 72%)!important}
-.hud.on .frame{box-shadow:0 0 0 3px #fffbe0,0 0 18px 6px rgba(255,255,210,.95),0 0 40px 14px rgba(255,240,120,.6)!important}
+/* ===== active player HUD, built from the reference description =====
+   golden-yellow starburst and bloom behind the portrait, white four-point sparkles,
+   a white-bordered rounded portrait, a chamfered golden-orange nameplate with a glowing yellow edge that fades out to the right,
+   and a cream-to-gold two-card count badge */
+.hud .aura::before{background:radial-gradient(circle,#fffbe0 0,#FFEC6E 12%,#FFD52E 22%,rgba(255,196,24,.78) 31%,rgba(255,178,10,.32) 43%,rgba(255,170,0,0) 57%)!important}
+.hud .aura em:nth-of-type(1){background:radial-gradient(circle,#FFF6A8 0,#FFD829 22%,rgba(255,192,20,.8) 38%,rgba(255,170,0,0) 56%)!important;filter:none}
+.hud .aura em:nth-of-type(2){background:radial-gradient(circle,#fffdf0 0,#FFE95E 26%,rgba(255,208,36,.65) 44%,rgba(255,190,0,0) 60%)!important}
+.hud .aura em:nth-of-type(3){background:repeating-conic-gradient(rgba(255,226,96,.85) 0 4deg,transparent 4deg 15deg)!important}
+.hud .aura i:nth-of-type(1){background:radial-gradient(ellipse 50% 50%,rgba(255,232,110,.95),rgba(255,200,30,.5) 45%,rgba(255,190,0,0) 72%)!important}
+.hud .aura b{background:#fff!important}
+/* portrait: rounded corners and a solid bright white border */
+.hud.on .frame{animation:none!important;border-radius:10px!important;box-shadow:0 0 0 3px #fff,0 0 16px 4px rgba(255,214,40,.85)!important}
+.hud.on .frame img.pt,.hud.on .shine{border-radius:8px!important}
+/* nameplate: bold white sans-serif with a subtle dark shadow */
+.hud .name,.hud.on .name{font:700 clamp(.85rem,1.3vw,1.25rem)/1.25 'Segoe UI',Arial,Helvetica,sans-serif!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55)!important;letter-spacing:.01em}
+/* active nameplate: chamfered left corners, a thin glowing bright-yellow border, golden-orange fill, fading to transparent on the right */
+.hud.on .name{filter:drop-shadow(0 0 3px rgba(255,236,80,.9))}
+.hud.on .name::before,.hud.on .name::after{content:'';position:absolute;z-index:-1;border:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-mask:linear-gradient(90deg,#000 55%,transparent 98%);mask:linear-gradient(90deg,#000 55%,transparent 98%)}
+.hud.on .name::before{inset:0!important;--c:8px;clip-path:polygon(var(--c) 0,100% 0,100% 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))!important;background:#FFEB3B!important}
+.hud.on .name::after{inset:1.5px 0 1.5px 1.5px;--c:7px;clip-path:polygon(var(--c) 0,100% 0,100% 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));background:linear-gradient(180deg,#F7B550,#F2A33C 50%,#E08A22)}
+/* count badge: two slightly offset mini cards, cream-to-gold with a thin white border and a bold black number */
+.hud.on .cnt{background:linear-gradient(180deg,#FFF4B8,#F5D076)!important;border:2px solid #fff!important;color:#000!important;font-weight:800!important;
+  box-shadow:-5px -5px 0 -1px #F8DC8C,-5px -5px 0 1px #fff,-4px -2px 5px rgba(0,0,0,.3),2px 3px 4px rgba(0,0,0,.45)!important}
+/* every player's portrait has the white border (the golden glow round it stays for the player whose turn it is) */
+.hud .frame{border-radius:10px!important;box-shadow:0 0 0 3px #fff!important}
+.hud .frame img.pt,.hud .shine{border-radius:8px!important}
+/* card count: two whole white mini cards with thin black borders and a thicker black number */
+.hud .cnt,.hud.on .cnt{background:#fff!important;border:1.5px solid #000!important;color:#000!important;font-weight:900!important;-webkit-text-stroke:.6px #000;
+  box-shadow:-5px -5px 0 -1.5px #fff,-5px -5px 0 0 #000,2px 3px 4px rgba(0,0,0,.4)!important}
+/* turn shine like the sun: blinding white right round the portrait, the rays fading and turning see-through as they go out */
+.hud .aura::before{background:radial-gradient(circle,#fff 0,#fff 17%,#FFFBD6 20%,rgba(255,236,110,.9) 24%,rgba(255,214,50,.55) 30%,rgba(255,196,30,.22) 38%,rgba(255,180,0,.06) 46%,rgba(255,170,0,0) 54%)!important}
+.hud .aura em:nth-of-type(1),.hud .aura em:nth-of-type(2){-webkit-mask:radial-gradient(circle,#000 16%,rgba(0,0,0,.55) 28%,rgba(0,0,0,.18) 40%,transparent 52%);mask:radial-gradient(circle,#000 16%,rgba(0,0,0,.55) 28%,rgba(0,0,0,.18) 40%,transparent 52%)}
+.hud .aura em:nth-of-type(1){background:radial-gradient(circle,#fff 0,#FFF3A0 24%,rgba(255,214,40,.8) 40%,rgba(255,190,0,0) 58%)!important}
+.hud .aura em:nth-of-type(2){background:radial-gradient(circle,#fff 0,#FFFBD6 28%,rgba(255,226,80,.6) 46%,rgba(255,200,0,0) 62%)!important}
+.hud .aura em:nth-of-type(3){background:repeating-conic-gradient(rgba(255,244,170,.9) 0 4deg,transparent 4deg 15deg)!important;-webkit-mask:radial-gradient(circle,#000 14%,rgba(0,0,0,.4) 30%,transparent 50%)!important;mask:radial-gradient(circle,#000 14%,rgba(0,0,0,.4) 30%,transparent 50%)!important}
+.hud .aura i:nth-of-type(1){background:radial-gradient(ellipse 50% 50%,rgba(255,250,210,.95),rgba(255,220,80,.4) 40%,rgba(255,200,0,0) 70%)!important}
+.hud .aura i:nth-of-type(2){-webkit-mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent)}
+/* every nameplate: small flat cuts on its two left corners, with the thin edge following the cut; it fades out to the right */
+.hud .name,.hud.on .name{--fade:linear-gradient(90deg,#000 82%,transparent)}
+.hud.on .name{--fade:linear-gradient(90deg,#000 55%,transparent 98%)}
+.hud .name::before,.hud.on .name::before,.hud .name::after,.hud.on .name::after{content:'';position:absolute;z-index:-1;border:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-mask:var(--fade)!important;mask:var(--fade)!important}
+.hud .name::before,.hud.on .name::before{inset:0!important;--c:4px;clip-path:polygon(var(--c) 0,100% 0,100% 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))!important;background:#d4f7ff!important}
+.hud .name::after,.hud.on .name::after{inset:1.5px 0 1.5px 1.5px!important;--c:3.1px;clip-path:polygon(var(--c) 0,100% 0,100% 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))!important;background:rgb(60,146,181)!important}
+.hud.on .name::before{background:#FFEB3B!important}
+.hud.on .name::after{background:linear-gradient(180deg,#F7B550,#F2A33C 50%,#E08A22)!important}
+/* every nameplate (banner and name together) sits a little higher above its portrait and a little further left */
+.hud .name,.hud.on .name{margin-left:calc(var(--fw) * -.22)!important;margin-bottom:calc(var(--fw) * .15)!important}
+/* card count sits just to the right of the portrait (the back mini card clear of it), and the nameplate runs on over it */
+.hud .cnt,.hud.on .cnt{left:calc(100% + 13px)!important;right:auto!important}
+.hud .name,.hud.on .name{min-width:calc(var(--fw) * 1.56 + 18px)!important}
+/* names sit a little higher inside their banners, in a thicker weight */
+.hud .name,.hud.on .name{padding-top:1px!important;padding-bottom:5px!important;padding-left:6px!important;font-weight:900!important}
 /* picture picker on the home screen */
 .avpick{display:flex;gap:12px}
 .avpick .frame{width:60px;cursor:pointer;padding:0;font-size:1.8rem;opacity:.65;transition:transform .15s,opacity .15s}
@@ -366,7 +418,7 @@ body{background:radial-gradient(ellipse 60% 55% at 8% 6%,#6c0508 0,transparent 7
 </style>
 </head>
 <body>
-<div class="bg" id="bg"></div>
+<div class="bg" id="bg"></div><div class="focus" id="focus1"></div><div class="focus" id="focus2"></div>
 <canvas id="c3"></canvas><div class="bg fg" id="fg"></div>
 <div id="flash"></div>
 <div class="rotbar" id="rotbar"><i>📱</i><span>Best played sideways</span><button id="rotgo">Rotate</button><button class="x" id="rotx" aria-label="Dismiss">✕</button></div>
@@ -392,18 +444,26 @@ const EMOJI=['😎','🐼','🦄','🐙','🦊','🐸','👾','🔥','🍕','�
 const urlRoom=new URLSearchParams(location.search).get('room');
 const app=document.getElementById('app');
 /* LAND: when a played card has landed on the pile (ms after it's played); FXAT: when its big effect starts */
-const LAND=540,FXAT=650;let stagedWild=null,stagedAt=0,topAt=0;
+const LAND=540,FXAT=650,WHEEL4=FXAT+2000;let colorSent=false,pickedAt=0;let stagedWild=null,stagedAt=0,topAt=0;
 let state=null,pendingWild=null,pendingSeven=null,myRect=null,seen=new Set();
 /* embers: reds on the dark left, golds on the bright right, thickest in the upper middle; a few big blurred ones feel close to the camera */
-const embers=(n,frags,dim)=>{const R=Math.random,rn=(a,b)=>a+R()*(b-a);let h='';
-  for(let i=0;i<n;i++){const x=R()*100,y=Math.pow(R(),1.25)*100,big=R()<.16,sz=big?rn(12,24):rn(3.5,8),
+const embers=(n,frags,dim,away)=>{const R=Math.random,rn=(a,b)=>a+R()*(b-a);let h='';
+  /* away==='corner': only right out in the four corners */
+  const corner=()=>{const cx=R()<.5,cy=R()<.5;return [cx?rn(-3,20):rn(78,99),cy?rn(-3,22):rn(74,99)]};
+  for(let i=0;i<n;i++){let x,y;if(away==='corner')[x,y]=corner();else do{x=R()*100;y=Math.pow(R(),1.25)*100}while(away&&((x-50)/60)**2+((y-54)/50)**2<1);/* away: only out in the corners */
+    const big=R()<.16,sz=big?rn(12,24):rn(3.5,8),
       c=x<35?['#ff3b3b','#ff5a3a','#ff7a3a'][i%3]:x<65?['#ff8a2a','#ffaa29','#ff6a1a'][i%3]:['#ffe066','#ffc34b','#fff0a0'][i%3];
     h+=`<b style="--x:${x}%;--y:${y}%;--s:${sz}px;--c:${c};--g:${big?sz:sz*2.2}px;--b:${big?rn(1.5,3.5):0}px;--o:${(big?rn(.35,.6):rn(.55,1))*dim};--d:${rn(14,34)}s;--t:${rn(2,6)}s;--l:-${rn(0,30)}s;--dx:${rn(-40,40)}px;--dy:${rn(-50,20)}px"></b>`}
-  for(let i=0;i<frags;i++){const w=rn(14,70),thin=R()<.3,p=`polygon(${rn(0,25)}% 0,100% ${rn(0,30)}%,${rn(75,100)}% 100%,0 ${rn(70,100)}%)`;
-    h+=`<i style="--x:${rn(-3,97)}%;--y:${rn(-3,97)}%;--w:${w}px;--h:${thin?w*.28:w*rn(.6,1.1)}px;--c:${['#5a0806','#c8200f','#ff5a2a','#8e130c'][i%4]};--p:${p};--b:${w>50?2.5:0}px;--o:${rn(.25,.55)};--r0:${rn(0,360)}deg;--r1:${rn(0,360)}deg;--d:${rn(30,60)}s;--l:-${rn(0,40)}s;--dx:${rn(-60,60)}px;--dy:${rn(-60,60)}px"></i>`}
+  for(let i=0;i<frags;i++){let fx,fy;if(away==='corner')[fx,fy]=corner();else do{fx=rn(-3,97);fy=rn(-3,97)}while(away&&((fx+2-50)/58)**2+((fy+2-54)/44)**2<1);/* keep clear of the table */
+    const w=rn(14,70),thin=R()<.3,p=`polygon(${rn(0,25)}% 0,100% ${rn(0,30)}%,${rn(75,100)}% 100%,0 ${rn(70,100)}%)`;
+    h+=`<i style="--x:${fx}%;--y:${fy}%;--w:${w}px;--h:${thin?w*.28:w*rn(.6,1.1)}px;--c:rgb(217,21,11);--p:${p};--b:${w>50?2.5:0}px;--o:${rn(.25,.55)};--r0:${rn(0,360)}deg;--r1:${rn(0,360)}deg;--d:${rn(30,60)}s;--l:-${rn(0,40)}s;--dx:${rn(-60,60)}px;--dy:${rn(-60,60)}px"></i>`}
   return h};
-document.getElementById('bg').innerHTML=embers(110,16,1);
-document.getElementById('fg').innerHTML=embers(34,0,.85);
+document.getElementById('bg').innerHTML=embers(0,45,1,true);/* floating cards only, round the outside of the table */
+/* glow balls: soft crimson-orange orbs out in the corners */
+const orbs=n=>{const R=Math.random,rn=(a,b)=>a+R()*(b-a);let h='';for(let i=0;i<n;i++){const cx=R()<.5,cy=R()<.5,x=cx?rn(0,20):rn(80,100),y=cy?rn(0,24):rn(74,100),sz=rn(9,22),c=['#ff3a1a','#ff5a2a','#ff7a3a','#e11209'][i%4];
+  h+=`<b style="--x:${x}%;--y:${y}%;--s:${sz}px;--c:${c};--g:${sz*1.8}px;--b:${rn(1,2.5)}px;--o:${rn(.45,.8)};--d:${rn(16,32)}s;--t:${rn(2.5,6)}s;--l:-${rn(0,30)}s;--dx:${rn(-40,40)}px;--dy:${rn(-40,30)}px"></b>`}return h};
+/* extra floating cards in the corners, in front of the blur so they stay visible */
+document.getElementById('fg').innerHTML=embers(16,0,1,true)+orbs(18)+embers(0,26,1,'corner');/* a few shining dots out in the corners, in front of the blur so they stay crisp */
 
 let muted=store.get('mute')==='1',ac;
 let AC,NB;
@@ -442,7 +502,9 @@ const me=()=>({pid,name:store.get('name'),avatar:store.get('avatar')==null?'dog'
 socket.on('connect',()=>{const code=(tabStore.get('room')||'').toUpperCase(),m=me();if(code&&m.name)socket.emit('join',{code,...m})});
 /* pacing: after a big card (or a colour / swap being chosen) the next moves wait until its animation has played out */
 let holdUntil=0,stateQ=[],qTimer=0;
-const HOLD={skip:2400,reverse:3000,draw2:2500,wild:2300,wild4:3600,'0':3100};
+/* a wild / +4 only waits until its palette is open: the colour pick that follows has its own pause */
+let shineFrom=0,shineTo=0;
+const HOLD={skip:2400,reverse:3000,draw2:2500,wild:FXAT+350,wild4:WHEEL4+350,'0':3100};
 socket.on('state',s=>{stateQ.push(s);pumpStates()});
 function pumpStates(){clearTimeout(qTimer);
   while(stateQ.length){const w=holdUntil-performance.now();if(w>0){qTimer=setTimeout(pumpStates,w);return}applyState(stateQ.shift())}}
@@ -453,6 +515,10 @@ function applyState(s){
   /* a 7 swap was just chosen: light up the arrow that was picked, then the hands travel */
   const chooser=prev&&prev.game&&prev.game.awaitSwap,picked=chooser&&s.game&&!s.game.awaitSwap&&s.game.lastSwap&&(!prev.game.lastSwap||prev.game.lastSwap.seq!==s.game.lastSwap.seq)?(s.game.lastSwap.moves.find(m=>m[0]===chooser)||[])[1]:null;
   if(picked&&sevenO)chooseArrow(sevenO,picked);
+  const colorPicked=prev&&prev.game&&prev.game.awaitColor&&s.game&&!s.game.awaitColor;
+  if(colorPicked){pickedAt=performance.now();if(wheelO){pickSlice(wheelO,s.game.color);wheelO.end=pickedAt+1300;wheelO=null}
+    if(s.game.top.value==='wild4'&&ren)beam(s.game.current)}
+  if(!s.game||!s.game.awaitColor)colorSent=false;
   if(prev&&prev.game&&s.game&&s.game.lastSwap&&(!prev.game.lastSwap||prev.game.lastSwap.seq!==s.game.lastSwap.seq))startSwap(s.game,s.game.top.value==='0'&&s.game.top.id!==prev.game.top.id?1650:picked?1100:250);
   else if(s.game&&s.game.lastSwap)swapSeen=s.game.lastSwap.seq;
   render();
@@ -460,6 +526,8 @@ function applyState(s){
   const now=performance.now();
   if(prev&&prev.game&&s.game&&s.game.top.id!==prev.game.top.id&&HOLD[s.game.top.value])holdUntil=Math.max(holdUntil,now+HOLD[s.game.top.value]);
   if(picked)holdUntil=Math.max(holdUntil,now+2400);
+  if(colorPicked)holdUntil=Math.max(holdUntil,now+1500);
+  wakeAfterAnim();
 }
 const REACTIONS=['😂','😎','😡','😭','👍','👏','🔥','😱','🤔','😴',"Let's win!",'Hurry up!','Oops!','Nice move!','So close!','Good game!'];
 let emoOpen=false,emoAnim=false;
@@ -507,22 +575,25 @@ function fx(p,g){
   const my=state.youId;
   if(g.top.id!==p.top.id){const v=g.top.value,big=BIG[v];
     beep('flick');
-    const mineWild=p.current===my&&(v==='wild'||v==='wild4');
+    const mineWild=false;
     /* my own wild is already lying on the pile (it went there before I picked the colour) */
     const land=mineWild?60:LAND,fxAt=mineWild?150:FXAT;
-    if((v==='wild'||v==='wild4')&&ren&&!mineWild)setTimeout(()=>wheel3d(g.color),fxAt);
+    /* (a wild that already came with its colour still shows the old drum with that colour picked) */
+    if((v==='wild'||v==='wild4')&&ren&&!g.awaitColor)setTimeout(()=>wheel3d(g.color),fxAt);
     /* +2 / +4: a big upright 3D '+2' or '+4' rises out of the card, like the 7 and 0 (+4 in the colour just chosen) */
     const plus=n=>FONT3D&&ren?plus3d(n,v==='wild4'?'wild4':g.top.color):bigPop(g.top);
     if(['skip','reverse'].includes(v))setTimeout(()=>ren?plus3d(v,g.top.color,g.direction):bigPop(g.top),fxAt);
     /* stacked on a +2/+4 that was still waiting: show the running total (+4, +6, +8, ...) instead of just this card's own number */
     const stackN=(p.pending||0)+(v==='draw2'?2:4);
     if(v==='draw2')setTimeout(()=>plus('+'+stackN),fxAt);
-    else if(v==='wild4')setTimeout(()=>plus('+'+stackN),ren?(mineWild?700:fxAt+1250):fxAt);
+    else if(v==='wild4')setTimeout(()=>plus('+'+stackN),ren&&!g.awaitColor?fxAt+1250:fxAt);
     else if(v==='0')setTimeout(()=>FONT3D&&ren?seven3d('0',null,g.top.color):sevenPop(v),fxAt);
     else if(v==='7'&&!FONT3D)sevenPop(v);
     else if(FLASH[v])bigFlash(FLASH[v],v==='wild4'?'#ffffff':HEX[g.color]);else if(v==='wild'&&!ren)callout(g.color+'!',HEX[g.color]);
-    if(v==='wild4')setTimeout(()=>beam(g.current),fxAt);
+    if(v==='wild4'&&!g.awaitColor)setTimeout(()=>beam(g.current),fxAt);
     setTimeout(()=>{beep(big?BOOM:PLAY);if(big)impact(big,g.top.id)},land);
+    /* big card: the middle of the table shines bright yellow until its animation is over */
+    if(big){const now=performance.now();shineFrom=now+land;shineTo=now+(HOLD[v]||2400)}
   }
   const traded=g.lastSwap&&(!p.lastSwap||p.lastSwap.seq!==g.lastSwap.seq);
   for(const pl of g.players){const o=p.players.find(x=>x.id===pl.id);if(!o)continue;
@@ -597,16 +668,22 @@ function renderLobby(){
   document.getElementById('copy').onclick=async()=>{const u=`${location.origin}/?room=${state.code}`;try{await navigator.clipboard.writeText(u);toast('Invite link copied')}catch{toast(u)}};
   const b=document.getElementById('start');if(b)b.onclick=()=>socket.emit('start');
 }
-const canPlay=(g,c)=>{
-  if(g.status!=='playing'||g.awaitSwap)return false;
+/* playable by the rules; canPlay also waits for the last card's animation to finish */
+const canPlay=(g,c)=>!animBusy()&&playable(g,c);
+const playable=(g,c)=>{
+  if(g.status!=='playing'||g.awaitSwap||g.awaitColor)return false;
   if(g.current!==state.youId)return !g.pending&&c.color===g.top.color&&c.value===g.top.value; // Jump-In
   if(g.pending)return c.value===g.pendingKind; // stacking
   if(g.drawnId!==null&&c.id!==g.drawnId)return false;
   return c.color==='wild'||c.color===g.color||c.value===g.top.value;
 };
+/* the last card's animation is still playing here */
+function animBusy(){return performance.now()<holdUntil||performance.now()<dealUntil||stateQ.length>0||performance.now()<topAt+LAND+300}
+/* when it ends, my playable cards light up again */
+function wakeAfterAnim(){clearTimeout(wakeAfterAnim.t);const w=Math.max(holdUntil,dealUntil,topAt+LAND+300)-performance.now();if(w>0&&state&&state.game)wakeAfterAnim.t=setTimeout(()=>{if(state&&state.game&&document.body.classList.contains('tbl'))renderTable()},w+30)}
 function playFlow(c){
-  if(c.color==='wild'){pendingWild=c.id;stagedWild=c.id;stagedAt=performance.now();renderTable()}
-  else socket.emit('play',{cardId:c.id});
+  if(animBusy())return;
+  socket.emit('play',{cardId:c.id});
 }
 addEventListener('keydown',e=>{
   if(e.key!=='w'&&e.key!=='W')return;const g=state&&state.game;
@@ -697,20 +774,125 @@ const SHTEX=(()=>{const c=document.createElement('canvas');c.width=128;c.height=
    a thin white oval, and white numbers with a black outline and a solid black block-shadow down and to the left.
    Sizes below are fractions of the coloured body (bw x bh). */
 const CFONT='"Cabin",Arial,sans-serif';
+/* ---- layered "sticker" lettering, reusable for any word ----
+   Built from four hard-edged layers, bottom to top:
+     4. white sticker border around the whole letter + its extrusion (follows holes too)
+     3. solid black extrusion, stepped down and to the left so the letter has real thickness (no blur)
+     2. thin black outline right around the face
+     1. flat yellow face
+   All layers come from the same glyph outline (stroked / filled), so every word gets the same construction.
+   stickerText(g, text, x, y, {size | width | fit, rot, lean, face, depth, outline, border}) draws centred on (x, y).
+   fit: the finished sticker (border included), after rotating, spans exactly this many pixels from its leftmost to its rightmost point. */
+const BACKWORD='LASHA';
+function stickerText(g,text,x,y,o={}){
+  if(o.fit){/* draw it once off-screen, measure the real painted extent, then scale and centre to fit exactly */
+    const S=1024,t=document.createElement('canvas');t.width=t.height=S;const tg=t.getContext('2d');
+    stickerText(tg,text,S/2,S/2,{...o,fit:0,size:100});
+    const d=tg.getImageData(0,0,S,S).data;let x0=S,x1=-1,y0=S,y1=-1;
+    for(let yy=0;yy<S;yy++)for(let xx=0;xx<S;xx++)if(d[(yy*S+xx)*4+3]>8){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
+    const k=o.fit/(x1-x0+1);
+    return stickerText(g,text,x-((x0+x1+1)/2-S/2)*k,y-((y0+y1+1)/2-S/2)*k,{...o,fit:0,size:100*k});
+  }
+  text=String(text).toUpperCase();const font=s=>`400 ${s}px ${FONT}`;
+  g.save();g.font=font(100);g.letterSpacing='9px';
+  /* size from a target width (counting the border and extrusion) or given directly */
+  const fs=o.size||100*o.width/(g.measureText(text).width+100*.5);
+  const ol=fs*(o.outline??.05),bd=fs*(o.border??.05),dep=fs*(o.depth??.2),lean=o.lean??.14,face=o.face||'#FFE52B';
+  g.font=font(fs);g.letterSpacing=(fs*.09).toFixed(1)+'px';g.textAlign='center';g.textBaseline='middle';
+  g.translate(x,y);g.rotate(o.rot||0);g.transform(1,0,-lean,1,0,0);/* leaning forward */
+  /* sharp (mitred) corners on every outline, so the letters don't look rounded off */
+  g.lineJoin='miter';g.miterLimit=3;g.lineCap='butt';
+  /* extrusion direction: mostly to the left and a little down (a deep side on the left and inside the letters,
+     a shallow one along the bottom); drawn as many 1px steps so the black side is a solid shape */
+  const n=Math.max(2,Math.ceil(dep)),dx=-dep*.9/n,dy=dep*.55/n,cy0=-dep*.27,cx0=dep*.45;/* keep the whole sticker centred */
+  const layer=(lw,col)=>{g.fillStyle=g.strokeStyle=col;g.lineWidth=lw;for(let i=n;i>=0;i--){const px=cx0+dx*i,py=cy0+dy*i;if(lw)g.strokeText(text,px,py);g.fillText(text,px,py)}};
+  layer(2*(ol+bd),'#ffffff');/* 4: white sticker border */
+  /* 3: black extrusion (with the outline's width, so it lines up with layer 2). Narrow gaps and small holes in it
+     (inside the A, the S's notches) would otherwise fill up with the white border and blend into the yellow, so the
+     black is "closed": grown and shrunk back by the border's width, which fills those gaps with black but keeps the outside shape */
+  {const cv=g.canvas,W=cv.width,H=cv.height,M=g.getTransform(),R=Math.max(1,Math.round(bd*Math.hypot(M.a,M.b)*1.1));
+    const t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d',{willReadFrequently:true});
+    tg.setTransform(M);tg.font=g.font;tg.letterSpacing=g.letterSpacing;tg.textAlign='center';tg.textBaseline='middle';tg.lineJoin='miter';tg.miterLimit=3;
+    tg.fillStyle=tg.strokeStyle='#000';tg.lineWidth=2*ol;for(let i=n;i>=0;i--){tg.strokeText(text,cx0+dx*i,cy0+dy*i);tg.fillText(text,cx0+dx*i,cy0+dy*i)}
+    const img=tg.getImageData(0,0,W,H),D=img.data,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)m[i]=D[i*4+3]>127?1:0;
+    /* square dilate / erode by R, as separable running counts along rows then columns */
+    const pass=(src,horiz,dil)=>{const out=new Uint8Array(W*H),L=horiz?W:H,Nn=horiz?H:W,K=2*R+1;
+      for(let a=0;a<Nn;a++){let cnt=0;const at=i=>horiz?a*W+i:i*W+a;
+        for(let i=-R;i<L;i++){const add=i+R,rem=i-R-1;if(add<L)cnt+=src[at(add)];if(rem>=0)cnt-=src[at(rem)];if(i>=0)out[at(i)]=dil?(cnt>0?1:0):(cnt===K?1:0)}}
+      return out};
+    const cl=pass(pass(pass(pass(m,true,true),false,true),true,false),false,false);
+    for(let i=0;i<W*H;i++)if(cl[i]){D[i*4]=D[i*4+1]=D[i*4+2]=0;D[i*4+3]=255}
+    tg.putImageData(img,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(t,0,0);g.restore()}
+  /* the black part is the letters' sides (their thickness). Near the top of each letter's left side, a glint: one thin
+     and one thick grey stripe running across the side, from the face back through the depth.
+     Done per pixel: take the letter's silhouette, find its edge and which way each edge point faces, then sweep those
+     edge points back along the depth, nearest last; points inside a stripe paint grey, the rest black. */
+  if(o.glint!==false){const cv=g.canvas,W=cv.width,H=cv.height,M=g.getTransform();
+    const t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d',{willReadFrequently:true});
+    tg.setTransform(M);tg.font=g.font;tg.letterSpacing=g.letterSpacing;tg.textAlign='center';tg.textBaseline='middle';tg.lineJoin='miter';tg.miterLimit=3;
+    tg.fillStyle=tg.strokeStyle='#000';tg.lineWidth=2*ol;tg.strokeText(text,cx0,cy0);tg.fillText(text,cx0,cy0);
+    const A=tg.getImageData(0,0,W,H).data,al=(x,y)=>x<0||y<0||x>=W||y>=H?0:A[(y*W+x)*4+3];
+    /* the depth direction on screen (from the front face back) */
+    const vx=M.a*dx*n+M.c*dy*n,vy=M.b*dx*n+M.d*dy*n,vl=Math.hypot(vx,vy),ux=vx/vl,uy=vy/vl;
+    /* one glint per letter, starting just below its top-left corner; w runs down the letter's left side, across the stripes */
+    const sc=Math.hypot(M.a,M.b),tot=tg.measureText(text).width,st=cx0-tot/2,dev=(px,py)=>[M.a*px+M.c*py+M.e,M.b*px+M.d*py+M.f];
+    const anc=[...text].map((ch,j)=>ch===' '?null:dev(st+tg.measureText(text.slice(0,j)).width+fs*.03,cy0-fs*.3)).filter(Boolean);
+    let wx=-uy,wy=ux;if(wy<0){wx=-wx;wy=-wy}
+    /* from the top down: the thick stripe, a gap, then the thin one */
+    const b0=fs*.04*sc,t1=fs*.075*sc,gap=fs*.045*sc,t2=fs*.028*sc,R=fs*.55*sc,GREY=138;
+    const glint=(x,y)=>{for(const [ax,ay] of anc){if(Math.hypot(x-ax,y-ay)>R)continue;const d=(x-ax)*wx+(y-ay)*wy-b0;
+      if((d>=0&&d<t1)||(d>=t1+gap&&d<t1+gap+t2))return true}return false};
+    const pts=[];
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const a=al(x,y);if(a<128)continue;
+      if(al(x-1,y)>=128&&al(x+1,y)>=128&&al(x,y-1)>=128&&al(x,y+1)>=128)continue;/* not on the edge */
+      /* outward direction of the edge here, from the slope of the silhouette (Sobel over a 3x3 patch) */
+      const gx=(al(x+1,y-1)+2*al(x+1,y)+al(x+1,y+1))-(al(x-1,y-1)+2*al(x-1,y)+al(x-1,y+1)),
+            gy=(al(x-1,y+1)+2*al(x,y+1)+al(x+1,y+1))-(al(x-1,y-1)+2*al(x,y-1)+al(x+1,y-1)),gl=Math.hypot(gx,gy)||1,nx=-gx/gl,ny=-gy/gl;
+      if(nx*ux+ny*uy<=0)continue;/* a wall turned away from us is hidden behind the rest */
+      /* stripes only on walls facing left */
+      pts.push(x,y,nx<-.35&&glint(x,y)?GREY:0)}
+    const out=tg.createImageData(W,H),O=out.data,N=Math.ceil(vl*1.6);
+    for(let k=N;k>=1;k--){const ox=Math.round(vx*k/N),oy=Math.round(vy*k/N);
+      /* each edge point paints a 2x2 dot, so neighbouring steps join into a solid wall with no pin-holes */
+      for(let p=0;p<pts.length;p+=3){const X=pts[p]+ox,Y=pts[p+1]+oy,v=pts[p+2];
+        for(let ey=0;ey<2;ey++)for(let ex=0;ex<2;ex++){const xx=X+ex,yy=Y+ey;if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=(yy*W+xx)*4;O[q]=O[q+1]=O[q+2]=v;O[q+3]=255}}}
+    tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,W,H);tg.putImageData(out,0,0);
+    g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(t,0,0);g.restore();
+    /* the front letter's black outline sits over the sides */
+    g.fillStyle=g.strokeStyle='#000';g.lineWidth=2*ol;g.strokeText(text,cx0,cy0);g.fillText(text,cx0,cy0)}
+  /* a thin white line right round the yellow face, between it and the black */
+  const thin=fs*(o.edge??.035);
+  if(thin>0){g.strokeStyle='#ffffff';g.lineWidth=2*thin;g.strokeText(text,cx0,cy0)}
+  /* holes inside letters (like the A's) are filled solid black, so they read clearly instead of a white speck */
+  {const cv=g.canvas,W=cv.width,H=cv.height,M=g.getTransform();
+    const t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d',{willReadFrequently:true});
+    tg.setTransform(M);tg.font=g.font;tg.letterSpacing=g.letterSpacing;tg.textAlign='center';tg.textBaseline='middle';tg.fillStyle='#000';tg.fillText(text,cx0,cy0);
+    const img=tg.getImageData(0,0,W,H),D=img.data,out=new Uint8Array(W*H),st=[];
+    /* everything empty that can be reached from the canvas edge is outside; empty pixels left over are holes */
+    const push=i=>{if(!out[i]&&D[i*4+3]<128){out[i]=1;st.push(i)}};
+    for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+    while(st.length){const i=st.pop(),x=i%W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(i>=W)push(i-W);if(i<W*(H-1))push(i+W)}
+    let any=0;for(let i=0;i<W*H;i++){const hole=!out[i]&&D[i*4+3]<128;D[i*4]=D[i*4+1]=D[i*4+2]=0;D[i*4+3]=hole?255:0;any|=hole}
+    if(any){tg.putImageData(img,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(t,0,0);g.restore()}}
+  g.fillStyle=face;g.fillText(text,cx0,cy0);/* 1: yellow face; the black stroke left showing round it is layer 2 */
+  g.restore();
+}
 const BODYC={red:'#ff2128',yellow:'#e8cb14',green:'#5ab64b',blue:'#197ebe',wild:'#111111'};
 const QUADC=['#ff2128','#197ebe','#e8cb14','#5ab64b'];
 function drawCard(g,c){
-  const W=TW,H=TH,P=Math.PI,B=W*.073,bw=W-2*B,bh=H-2*B,cx=W/2,cy=H/2,IR=bw*.07;
+  /* card backs: the black body reaches further out to the left and right, so the white border on the sides is thinner (the oval widens with it) */
+  const W=TW,H=TH,P=Math.PI,B=W*.073,BX=c?B:W*.05,bw=W-2*BX,bh=H-2*B,cx=W/2,cy=H/2,IR=bw*(c?.07:.11);
   /* c.icon: just the centre symbol on a round badge of the card's colour, for the big pop when an action card is played */
   const ico=!!(c&&c.icon);
   g.clearRect(0,0,W,H);if(!ico){g.fillStyle='#ffffff';g.fillRect(0,0,W,H)}
   const col=c?c.color:'back';
   if(ico){g.save();g.beginPath();g.arc(cx,cy,W*.46,0,Math.PI*2);g.fillStyle=BODYC[col];g.fill();g.lineWidth=W*.045;g.strokeStyle='#fff';g.stroke()}
-  else{g.save();rr(g,B,B,bw,bh,IR);g.fillStyle=c?BODYC[col]:'rgb(0,1,0)';g.fill();g.clip()}
+  else{g.save();rr(g,BX,B,bw,bh,IR);g.fillStyle=c?BODYC[col]:'rgb(0,0,0)';g.fill();g.clip()}
   g.lineJoin='round';g.lineCap='round';g.textAlign='center';g.textBaseline='alphabetic';
   /* oval: centred, semi-axes 75.7% x 40.7% of the body width, tilted 59.3deg up to the right, line 2.7% */
   /* 4.5% larger than measured so the oval runs into the white border cleanly instead of leaving a hairline of colour */
-  const OA=bw*.791,OB=bw*.425,OT=-59.3*P/180,OW=bw*.036;
+  /* card backs: a slightly smaller red oval, turned a little further toward the right (less steep) */
+  const OA=bw*(c?.791:.74),OB=bw*(c?.425:.42),OT=(c?-59.3:-50)*P/180,OW=bw*.036;
   const oval=()=>{g.beginPath();g.ellipse(cx,cy,OA,OB,OT,0,P*2)};
   /* solid black block-shadow: draw(fill) paints the shape; we stamp it in black along the shadow vector, then outline it, then fill white */
   const block=(draw,ow,ex,ey)=>{const n=Math.max(2,Math.ceil(Math.hypot(ex,ey)));
@@ -738,12 +920,16 @@ function drawCard(g,c){
   if(!c){
     /* back: red tilted oval with the LASHA wordmark */
     g.save();oval();g.translate(cx,cy);
-    g.fillStyle='rgb(255,33,40)';g.fill();g.restore();
-    /* wordmark: tilted only slightly, wide enough that both ends run over the oval's edge */
-    g.save();g.translate(cx,cy);g.rotate(-.2);g.font='italic 100px '+FONT;g.textBaseline='middle';
-    const fs=100*bw*.95/g.measureText('LASHA').width;g.font=`italic ${fs}px ${FONT}`;const lw=fs*.17,dp=fs*.08;
-    g.lineWidth=lw;g.strokeStyle='#111';g.lineJoin='round';
-    for(let d=dp;d>0;d-=1)g.strokeText('LASHA',-d*.5,4+d);g.strokeText('LASHA',0,4);g.fillStyle='rgb(227,202,58)';g.fillText('LASHA',0,4);g.restore();
+    g.fillStyle='rgb(219,6,36)';g.fill();g.restore();
+    /* the wordmark in the layered sticker lettering, tilted upward */
+    stickerText(g,BACKWORD,cx,cy,{fit:bw,rot:-.36});/* spans the black body exactly: the L's top-left and the A's bottom-right touch the white border */
+    /* a small registered-style mark: a black R in a black ring, just to the right of the A */
+    {const r=bw*.025;g.save();g.translate(cx,cy);g.rotate(-.36);g.translate(bw*.535,-bw*.1);
+      g.lineWidth=r*.2;g.strokeStyle=g.fillStyle='#000';g.beginPath();g.arc(0,0,r,0,P*2);g.stroke();
+      g.font=`700 ${r*1.35}px Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('R',0,r*.06);g.restore()}
+    /* the name in small white letters in the bottom-right corner of the black body */
+    g.font=`400 ${bw*.055}px ${FONT}`;g.fillStyle='#fff';g.textAlign='right';g.textBaseline='alphabetic';
+    g.fillText('Lasha',BX+bw-IR*.5,B+bh-IR*.3);
   }else{
     const v=c.value;
     if(!ico){if(v==='wild')quads(cx,cy,OA,OB,oval);
@@ -805,15 +991,18 @@ document.fonts&&Promise.all([document.fonts.load('400 80px "Lilita One"'),docume
 }).catch(()=>{});
 /* table reflections: a mirrored copy that fades out with depth below the table */
 const RVS='varying vec2 vUv;varying float vD;varying vec2 vP;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vD=-w.y;vP=vec2((w.x-('+DISC.x.toFixed(2)+'))/'+PRX.toFixed(2)+',(w.z-('+DISC.z.toFixed(2)+'))/'+PRZ.toFixed(2)+');gl_Position=projectionMatrix*viewMatrix*w;}';
-const RFS='uniform sampler2D map;uniform float op;uniform float fade;varying vec2 vUv;varying float vD;varying vec2 vP;void main(){if(dot(vP,vP)>.86)discard;vec4 c=texture2D(map,vUv);float a=op*(1.-smoothstep(0.,fade,vD))*step(0.,vD);gl_FragColor=vec4(c.rgb,c.a*a);}';
+const RFS='uniform sampler2D map;uniform float op;uniform float fade;varying vec2 vUv;varying float vD;varying vec2 vP;void main(){if(dot(vP,vP)>.86)discard;vec4 c=texture2D(map,vUv);float a=op*(1.-smoothstep(0.,fade,vD))*step(-.2,vD);gl_FragColor=vec4(c.rgb,c.a*a);}';
 const rmats=new Map();
-function reflMat(map){let m=rmats.get(map);if(!m){m=new T.ShaderMaterial({uniforms:{map:{value:map},op:{value:.32},fade:{value:1.5}},vertexShader:RVS,fragmentShader:RFS,transparent:true,depthWrite:false,side:T.DoubleSide});rmats.set(map,m)}return m}
+function reflMat(map){let m=rmats.get(map);if(!m){m=new T.ShaderMaterial({uniforms:{map:{value:map},op:{value:.32},fade:{value:1.875}},vertexShader:RVS,fragmentShader:RFS,transparent:true,depthWrite:false,side:T.DoubleSide});rmats.set(map,m)}return m}
 const LITE=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=128;c.height=196;const g=c.getContext('2d');
   const a=g.createLinearGradient(0,0,128,196);a.addColorStop(0,'rgba(255,255,255,.22)');a.addColorStop(.35,'rgba(255,255,255,.04)');a.addColorStop(.7,'rgba(0,0,0,.04)');a.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=a;g.fillRect(0,0,128,196);
   const v=g.createRadialGradient(64,98,60,64,98,130);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.14)');g.fillStyle=v;g.fillRect(0,0,128,196);return new T.CanvasTexture(c)})()});
 /* soft shadow a hand card casts onto the card behind it */
 const DROPGEO=new T.PlaneGeometry(1.3,CH+.3),DROPM=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.32,map:(()=>{const c=document.createElement('canvas');c.width=130;c.height=183;const g=c.getContext('2d');
   g.shadowColor='#000';g.shadowBlur=7;g.fillStyle='#000';g.beginPath();g.roundRect(15,15,100,153,7);g.fill();return new T.CanvasTexture(c)})()});
+/* other players' cards: the shadow only shows along the left and right edges (the plane is shorter than the card and fades only sideways) */
+const DROPGEO2=new T.PlaneGeometry(1.3,CH-.12),DROPM2=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.45,side:T.DoubleSide,map:(()=>{const c=document.createElement('canvas');c.width=130;c.height=183;const g=c.getContext('2d');
+  g.filter='blur(7px)';g.fillStyle='#000';g.fillRect(15,-40,100,263);return new T.CanvasTexture(c)})()});
 const BENDSRC=sh=>{sh.uniforms.bend={value:0};sh.vertexShader=sh.vertexShader.replace('void main() {','uniform float bend;\nvoid main() {').replace('#include <begin_vertex>','#include <begin_vertex>\n  transformed.z+=bend*(.25-transformed.x*transformed.x);')};
 /* a copy of a material that can bend; sign is -1 for the back face (it's turned around, so its z points the other way) */
 function bendMat(mat,sign){const k=mat.clone();k.onBeforeCompile=sh=>{BENDSRC(sh);k.userData.sh=sh};k.userData.sign=sign;return k}
@@ -824,15 +1013,23 @@ function cardMesh(fm,refl,bend){
   f.position.z=THICK/2+.0004;b.rotation.y=Math.PI;b.position.z=-THICK/2-.0004;m.add(f,b);
   if(refl)[m,f,b].forEach(x=>x.renderOrder=1);return m;
 }
-/* the draw pile: a real stack of cards, each a little off-square */
-const PMAX=12,PS=1.9,PCT=THICK*PS;let pile=[],pileN=0;
+/* the draw pile: a neat stack, every card exactly on top of the one below, turned 50 degrees to the left */
+const PMAX=24,PS=1.9,PCT=THICK*PS,PYAW=50*Math.PI/180;let pile=[],pileN=0;
 function buildPile(){
+  /* the deck's mirror image in the glossy table, a little stronger than the other cards' so the stack's sides show clearly */
+  const strong=map=>{const k=reflMat(map).clone();k.uniforms.map.value=map;k.uniforms.op.value=.45;k.uniforms.fade.value=.44;return k},pb=strong(BACK.map),ps=strong(SIDETEX);
   for(let i=0;i<PMAX;i++){
-    const j=((i*37)%11)/11-.5,k=((i*53)%13)/13-.5,m=cardMesh(BACK),r=cardMesh(reflMat(BACK.map),true);
-    m.position.set(PILE.x+j*.09,PCT*(i+.5)+.004,PILE.z+k*.09);m.rotation.set(-Math.PI/2,0,-.1+j*.07);m.scale.setScalar(PS);m.userData={pile:true};
+    const m=cardMesh(BACK),r=cardMesh(BACK,true);r.material=[r.material[0],ps];r.children[0].material=r.children[1].material=pb;
+    m.position.set(PILE.x,PCT*(i+.5),PILE.z);m.rotation.set(-Math.PI/2,0,PYAW);m.scale.setScalar(PS);m.userData={pile:true};
     r.position.copy(m.position);r.rotation.copy(m.rotation);r.scale.copy(m.scale);scene.add(m);reflG.add(r);pile.push({m,r});
   }
-  const sh=new T.Mesh(SHGEO,new T.MeshBasicMaterial({map:SHTEX,transparent:true,depthWrite:false,opacity:.55}));sh.position.set(PILE.x+.12,.02,PILE.z+.12);sh.rotation.y=-.1;sh.scale.set(PS*1.1,1,PS*1.1);scene.add(sh);
+  /* shadows on the table, both fully soft (no hard edge or dark line): a soft darkening hugging the bottom of the stack,
+     and a longer, lighter one thrown away from the light (the light is up, left and in front, so it falls right and back) */
+  const c=document.createElement('canvas');c.width=256;c.height=384;const x=c.getContext('2d');x.filter='blur(26px)';x.fillStyle='#000';x.beginPath();x.roundRect(46,46,164,292,24);x.fill();
+  const soft=new T.CanvasTexture(c),shM=o=>new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,opacity:o});
+  /* drawn after the table's gloss layers (renderOrder .5) so they aren't washed out, but before reflections */
+  const contact=new T.Mesh(SHGEO,shM(.45));contact.position.set(PILE.x,.002,PILE.z);contact.rotation.y=PYAW;contact.scale.set(PS*1.32,1,PS*1.32);contact.renderOrder=.5;scene.add(contact);
+  const cast=new T.Mesh(SHGEO,shM(.25));cast.position.set(PILE.x+.35,.003,PILE.z-.28);cast.rotation.y=PYAW;cast.scale.set(PS*1.42,1,PS*1.42);cast.renderOrder=.5;scene.add(cast);
 }
 function setPile(n){n=Math.max(1,Math.min(PMAX,n));if(n===pileN)return;pileN=n;pile.forEach((p,i)=>{p.m.visible=p.r.visible=i<n})}
 const pileTop=()=>new T.Vector3(PILE.x,PCT*pileN+.02,PILE.z);
@@ -853,63 +1050,147 @@ function label(name,cnt,uno,turn,av){
 /* low-poly arena: faceted top lit from a glowing centre, a dark-red border inside a thin bright-red outline, a visible side wall,
    a soft red halo around it, and overlays that pulse and shimmer */
 function buildArena(){
-  const PAL=[[0,'#ffe08a'],[.1,'#ffc34b'],[.28,'#ffaa29'],[.48,'#ff781a'],[.66,'#ff4714'],[.8,'#f52b13'],[.9,'#b51b13'],[1,'#8e130c']].map(([o,h])=>[o,new T.Color(h)]);
+  const PAL=[[0,'#fff24d'],[.24,'#ffe23a'],[.42,'#fbb829'],[.58,'#f58b18'],[.72,'#e0401a'],[.84,'#e8183c'],[1,'#c40f32']].map(([o,h])=>[o,new T.Color(h)]);
   const pal=r=>{r=Math.min(1,Math.max(0,r));for(let i=1;i<PAL.length;i++)if(r<=PAL[i][0]){const a=PAL[i-1],b=PAL[i];return a[1].clone().lerp(b[1],(r-a[0])/(b[0]-a[0]))}return PAL[PAL.length-1][1].clone()};
-  /* jittered grid, each cell cut along a random diagonal: irregular triangles */
-  const N=10,pts=[];for(let j=0;j<=N;j++){pts[j]=[];for(let i=0;i<=N;i++){const e=i===0||j===0||i===N||j===N,jit=e?0:.42;pts[j][i]=[(i+(Math.random()-.5)*jit)/N*2-1,(j+(Math.random()-.5)*jit)/N*2-1]}}
-  const tri=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=pts[j][i],b=pts[j][i+1],c=pts[j+1][i],d=pts[j+1][i+1];if(Math.random()<.5)tri.push([a,b,d],[a,d,c]);else tri.push([a,b,c],[b,d,c])}
+  /* the bright middle: lighter shades of the crimson rgb(225,18,9), palest at the very centre */
+  const MP=['#FF6A4D','#FF5A3C','#FF4A2E','#F83E24','#F0321C','#E82716','#E11209','#D81108','#CE1008','#C40F07','#BA0E07','#AE0D06'];
+  /* crimson rgb(225,18,9) and its shades, brightest to darkest: every colour on the table comes from here */
+  const TP=['#FF4A2E','#F5301A','#EB2210','#E11209','#CC1008','#B80E07','#A30C06','#8A0A05','#700804','#940B06'],ta=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
+  /* triangles that tile the table edge to edge (no overlaps): a grid turned to a random angle, every corner pushed a long way so the shapes are all different */
+  const tri=[];{const sd=.3,h=sd*Math.sqrt(3)/2,ang=Math.random()*Math.PI*2,ca=Math.cos(ang),sa=Math.sin(ang),J=sd*.42,V={};
+    const vtx=(i,j)=>{const k=i+','+j;if(!V[k]){const x=(i+(j&1)*.5)*sd+(Math.random()-.5)*J,y=j*h+(Math.random()-.5)*J;V[k]=[x*ca-y*sa,x*sa+y*ca]}return V[k]};
+    for(let j=-7;j<7;j++)for(let i=-7;i<7;i++){const o=j&1;tri.push([vtx(i,j),vtx(i+1,j),vtx(i+o,j+1)],[vtx(i+1,j),vtx(i+1+o,j+1),vtx(i+o,j+1)])}}
   const S=2048,C=S/2,cv=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c};
   const path=(g,t)=>{g.beginPath();g.moveTo(C+t[0][0]*C,C+t[0][1]*C);g.lineTo(C+t[1][0]*C,C+t[1][1]*C);g.lineTo(C+t[2][0]*C,C+t[2][1]*C);g.closePath()};
   const disc=(g,r)=>{g.beginPath();g.arc(C,C,r*C,0,Math.PI*2)};
   /* top */
   const c=cv(),g=c.getContext('2d');disc(g,1);g.save();g.clip();
-  tri.forEach(t=>{const cx=(t[0][0]+t[1][0]+t[2][0])/3,cy=(t[0][1]+t[1][1]+t[2][1])/3,r=Math.hypot(cx,cy)/.93;
-    const k=pal(r+(Math.random()-.5)*.08).multiplyScalar(.86+Math.random()*.24);if(Math.random()<.12)k.lerp(new T.Color('#ffd9a0'),.22);
-    k.r=Math.min(1,k.r);k.g=Math.min(1,k.g);k.b=Math.min(1,k.b);const css='#'+k.getHexString();g.fillStyle=g.strokeStyle=css;g.lineWidth=2;path(g,t);g.fill();g.stroke()});
-  /* light from underneath: a bright bloom in the middle, fading by the edge */
-  let rg=g.createRadialGradient(C,C,0,C,C,C*.62);rg.addColorStop(0,'rgba(255,236,160,.75)');rg.addColorStop(.35,'rgba(255,200,90,.32)');rg.addColorStop(1,'rgba(255,170,60,0)');g.globalCompositeOperation='lighter';g.fillStyle=rg;g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';
-  rg=g.createRadialGradient(C,C,C*.7,C,C,C*.93);rg.addColorStop(0,'rgba(90,4,4,0)');rg.addColorStop(1,'rgba(90,4,4,.45)');g.fillStyle=rg;g.fillRect(0,0,S,S);
-  /* soft lit band just inside the border */
-  rg=g.createRadialGradient(C,C,C*.84,C,C,C*.93);rg.addColorStop(0,'rgba(255,120,50,0)');rg.addColorStop(.75,'rgba(255,130,60,.4)');rg.addColorStop(1,'rgba(255,90,40,.15)');g.globalCompositeOperation='lighter';g.fillStyle=rg;g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';
-  /* dark-red border, then the thin bright-red outline */
-  g.fillStyle='#8e130c';disc(g,1);g.arc(C,C,C*.93,0,Math.PI*2,true);g.fill();
-  rg=g.createRadialGradient(C,C,C*.93,C,C,C*.982);rg.addColorStop(0,'rgba(40,0,0,.45)');rg.addColorStop(.5,'rgba(40,0,0,0)');rg.addColorStop(1,'rgba(255,60,30,.25)');g.fillStyle=rg;disc(g,.982);g.arc(C,C,C*.93,0,Math.PI*2,true);g.fill();
-  g.fillStyle='#f52b13';disc(g,1);g.arc(C,C,C*.982,0,Math.PI*2,true);g.fill();
-  g.strokeStyle='rgba(255,150,90,.8)';g.lineWidth=3;disc(g,.991);g.stroke();
+  /* under the triangles: the band's first red, so where the triangles fade out the table carries on in that colour */
+  g.fillStyle=TP[5];g.fillRect(0,0,S,S);
+  /* the triangles get their own canvas so they can fade out on their own */
+  const tc=cv(),tg=tc.getContext('2d');
+  /* every triangle shades from one of the palette's reds at its base to one of its oranges at its tip (the corner that points toward the middle) */
+  tri.forEach(t=>{const d=t.map(p=>Math.hypot(p[0],p[1])),ti=d.indexOf(Math.min(...d)),tip=t[ti],o=t.filter((_,i)=>i!==ti),bx=(o[0][0]+o[1][0])/2,by=(o[0][1]+o[1][1])/2;
+    const lg=tg.createLinearGradient(C+bx*C,C+by*C,C+tip[0]*C,C+tip[1]*C);lg.addColorStop(0,TP[4+Math.floor(Math.random()*3)]);const dm=Math.hypot(tip[0],tip[1]);lg.addColorStop(1,dm<.5?MP[Math.min(11,Math.floor(dm/.5*8+Math.random()*4))]:TP[Math.floor(Math.random()*3)]);
+    tg.fillStyle=tg.strokeStyle=lg;tg.lineWidth=1.5;path(tg,t);tg.fill();tg.stroke();
+    /* light catching the ruby facet: the triangle is split in two, the half nearest one random corner lit a bright ruby, the other half left in its own colour, with a soft seam between */
+    {const cd=Math.hypot((t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3),ki=Math.floor(Math.random()*3),k=t[ki],q=t.filter((_,i)=>i!==ki),mx=(q[0][0]+q[1][0])/2,my=(q[0][1]+q[1][1])/2,st=Math.pow(Math.max(0,1-cd/.85),1.3);
+      const sh=tg.createLinearGradient(C+k[0]*C,C+k[1]*C,C+mx*C,C+my*C);sh.addColorStop(0,`rgba(255,105,75,${.95*st})`);sh.addColorStop(.38,`rgba(255,105,75,${.8*st})`);sh.addColorStop(.58,'rgba(255,105,75,0)');sh.addColorStop(1,'rgba(255,105,75,0)');
+      tg.save();path(tg,t);tg.clip();tg.fillStyle=sh;tg.fillRect(0,0,S,S);
+      if(cd<.4){const sp=tg.createRadialGradient(C+k[0]*C,C+k[1]*C,0,C+k[0]*C,C+k[1]*C,C*.16);const w=.75*(1-cd/.4);sp.addColorStop(0,`rgba(255,225,210,${w})`);sp.addColorStop(1,'rgba(255,225,210,0)');tg.fillStyle=sp;tg.fillRect(0,0,S,S)}
+      tg.restore()}});
+  /* sunlight from above: a broad soft wash that brightens the whole table, strongest just above the middle */
+  {const su=tg.createRadialGradient(C,C*.85,0,C,C*.85,C*.95);su.addColorStop(0,'rgba(255,50,25,.08)');su.addColorStop(.5,'rgba(255,50,25,.03)');su.addColorStop(1,'rgba(255,105,75,0)');tg.globalCompositeOperation='source-atop';tg.fillStyle=su;tg.fillRect(0,0,S,S);tg.globalCompositeOperation='source-over'}
+  /* brighter in the middle */
+  {const br=tg.createRadialGradient(C,C,0,C,C,C*.62);br.addColorStop(0,ta(MP[0],.9));br.addColorStop(.25,ta(MP[1],.7));br.addColorStop(.5,ta(MP[3],.4));br.addColorStop(1,ta(MP[8],0));tg.globalCompositeOperation='source-atop';tg.fillStyle=br;tg.fillRect(0,0,S,S);tg.globalCompositeOperation='source-over'}
+  /* the further out, the more they fade: full in the middle, only a faint trace at the outer line */
+  {const fo=tg.createRadialGradient(C,C,0,C,C,C);fo.addColorStop(0,'rgba(0,0,0,1)');fo.addColorStop(.35,'rgba(0,0,0,.85)');fo.addColorStop(.7,'rgba(0,0,0,.35)');fo.addColorStop(.95,'rgba(0,0,0,.14)');fo.addColorStop(1,'rgba(0,0,0,0)');tg.globalCompositeOperation='destination-in';tg.fillStyle=fo;tg.fillRect(0,0,S,S);tg.globalCompositeOperation='source-over'}
+  /* and from the inner outline out to the outer line they fade away completely */
+  {const fo=tg.createRadialGradient(C,C,C*.72,C,C,C*.955);fo.addColorStop(0,'rgba(0,0,0,0)');fo.addColorStop(1,'rgba(0,0,0,1)');tg.globalCompositeOperation='destination-out';tg.fillStyle=fo;tg.fillRect(0,0,S,S);tg.globalCompositeOperation='source-over'}
+  /* radial glow: a wide hot-red halo, a gold-orange core just above the middle and two pale hot spots */
+  const eg=(x,y,rx,ry,st,op,al)=>{g.save();g.globalCompositeOperation=op||"source-over";g.globalAlpha=al==null?1:al;g.translate(C+x*C,C+y*C);g.scale(1,ry/rx);const r=g.createRadialGradient(0,0,0,0,0,rx*C);st.forEach(([t,col])=>r.addColorStop(t,col));g.fillStyle=r;g.fillRect(-S*2,-S*4,S*4,S*8);g.restore()};
+  eg(0,-.03,1.04,1.04,[[0,ta(TP[3],.9)],[.55,ta(TP[4],.55)],[1,ta(TP[5],0)]],0,.2);
+  eg(.03,-.1,.82,.82,[[0,MP[0]],[.18,MP[1]],[.34,MP[3]],[.5,ta(MP[5],.95)],[.66,ta(MP[8],.7)],[.82,ta(MP[11],.35)],[1,ta(TP[3],0)]],0,.55);
+  eg(.13,-.37,.2,.2,[[0,ta(MP[0],.6)],[1,ta(MP[2],0)]]);
+  eg(-.09,.16,.15,.15,[[0,ta(MP[1],.4)],[1,ta(MP[4],0)]]);
+  /* no border or outline: the table just dissolves into the background at its edge */
+  const rg=g.createRadialGradient(C,C,C*.72,C,C,C*.955);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=rg;g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';
   g.restore();
   /* fine noise so the gradients don't band */
   {const id=g.getImageData(0,0,S,S),d=id.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const n=(Math.random()-.5)*6;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)}
   const G=new T.Group();G.position.set(DISC.x,0,DISC.z);scene.add(G);
   const flat=(map,y,ro,blend,sc)=>{const m=new T.Mesh(new T.CircleGeometry(1,128),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,blending:blend||T.NormalBlending}));
     m.rotation.x=-Math.PI/2;m.position.y=y;m.scale.set(PRX*(sc||1),PRZ*(sc||1),1);m.renderOrder=ro;G.add(m);return m};
-  const topM=flat(mk(c),0,-1);
+  /* see-through, so the table feels like light rather than a solid slab */
+  const topM=flat(mk(c),0,-1);topM.material.opacity=.94;
+  /* inner outline: everything outside it fades out toward the outer line */
+  {const ic=cv(),ix=ic.getContext('2d');ix.shadowColor=ta(TP[3],.6);ix.shadowBlur=36;ix.strokeStyle=ta(TP[3],.3);ix.lineWidth=12;disc(ix,.72);ix.stroke();
+    ix.shadowBlur=14;ix.strokeStyle=ta(TP[2],.2);ix.lineWidth=3;disc(ix,.72);ix.stroke();flat(mk(ic),.005,-.45)}/* non-solid: only a soft glow, no hard core */
+  /* the fading part goes darker as it fades: deep red shade from the inner outline outward, melting into the background at the very edge */
+  {const dc=cv(),dx=dc.getContext('2d'),dg=dx.createRadialGradient(C,C,C*.72,C,C,C);dg.addColorStop(0,ta(TP[7],0));dg.addColorStop(.45,ta(TP[7],.5));dg.addColorStop(.8,ta(TP[8],.75));dg.addColorStop(1,ta(TP[8],0));
+    dx.fillStyle=dg;dx.fillRect(0,0,S,S);flat(mk(dc),.0045,-.47)}
+  /* outer line: faded, a soft red-orange glow with no solid core */
+  {const lc=cv(),lg=lc.getContext('2d');lg.shadowColor=ta(TP[4],.6);lg.shadowBlur=40;lg.strokeStyle=ta(TP[4],.28);lg.lineWidth=14;disc(lg,.955);lg.stroke();
+    lg.shadowBlur=16;lg.strokeStyle=ta(TP[3],.22);lg.lineWidth=4;disc(lg,.955);lg.stroke();flat(mk(lc),.004,-.5)}
+  /* the triangles sit over everything, so they cover the whole table */
+  flat(mk(tc),.007,-.35);
+  /* sunlight shining down on the table: light added on top, so the middle really glows */
+  {const uc=document.createElement('canvas');uc.width=uc.height=512;const ug=uc.getContext('2d'),ur=ug.createRadialGradient(256,230,0,256,230,256);ur.addColorStop(0,'rgba(255,50,25,.16)');ur.addColorStop(.3,'rgba(255,50,25,.08)');ur.addColorStop(.65,'rgba(255,50,25,.03)');ur.addColorStop(1,'rgba(255,105,75,0)');ug.fillStyle=ur;ug.fillRect(0,0,512,512);var sunM=flat(mk(uc),.009,-.3,T.AdditiveBlending,1.05)}
+  /* glowing lines of light lying across the table: soft, faded streaks, brightest in their middle and gone at both ends */
+  const beams=(()=>{const lc=cv(),lx=lc.getContext('2d');lx.globalCompositeOperation='lighter';lx.lineCap='round';
+    for(let k=0;k<7;k++){const a=Math.random()*Math.PI,o=(Math.random()-.5)*1.1,cx=C+Math.cos(a+Math.PI/2)*o*C,cy=C+Math.sin(a+Math.PI/2)*o*C,len=C*(1.1+Math.random()*.6),x0=cx-Math.cos(a)*len/2,y0=cy-Math.sin(a)*len/2,x1=cx+Math.cos(a)*len/2,y1=cy+Math.sin(a)*len/2;
+      const lg=lx.createLinearGradient(x0,y0,x1,y1),al=.18+Math.random()*.2;lg.addColorStop(0,'rgba(255,80,50,0)');lg.addColorStop(.5,`rgba(255,105,75,${al})`);lg.addColorStop(1,'rgba(255,80,50,0)');
+      lx.strokeStyle=lg;lx.shadowColor='rgba(255,50,25,.8)';lx.shadowBlur=30;lx.lineWidth=6+Math.random()*10;lx.beginPath();lx.moveTo(x0,y0);lx.lineTo(x1,y1);lx.stroke();lx.lineWidth=2;lx.stroke()}
+    {const fo=lx.createRadialGradient(C,C,C*.5,C,C,C*.95);fo.addColorStop(0,'rgba(0,0,0,0)');fo.addColorStop(1,'rgba(0,0,0,1)');lx.globalCompositeOperation='destination-out';lx.fillStyle=fo;lx.fillRect(0,0,S,S)}
+    const bm=flat(mk(lc),.011,-.25,T.AdditiveBlending);bm.visible=false;return bm})();/* removed: no straight light lines on the table */
+  /* rings of light round the table: lying flat (parallel to it), a little above and below, always outside its edge so they never cross over it.
+     Along each ring the light swells and dies away unevenly, bright in some places, faint or dark in others, like real light */
+  const halos=[[-.3,1.1,.6],[.12,1.14,.5],[.38,1.19,.38]].map(([y,sc,al])=>{const Z=1024,hc=document.createElement('canvas');hc.width=hc.height=Z;const hx=hc.getContext('2d'),R0=Z*.47,N=180;
+    const ph=[0,1,2,3].map(()=>Math.random()*Math.PI*2),lum=t=>{const v=.45*Math.sin(t*2+ph[0])+.3*Math.sin(t*3+ph[1])+.2*Math.sin(t*5+ph[2])+.12*Math.sin(t*9+ph[3]);return Math.pow(Math.max(0,(v+.35)/1.4),1.8)};
+    hx.lineCap='round';
+    /* wide soft haze */
+    hx.filter='blur(14px)';for(let j=0;j<N;j++){const t=j/N*Math.PI*2,v=lum(t);if(v<.02)continue;hx.strokeStyle=`rgba(225,18,9,${al*.9*v})`;hx.lineWidth=26;hx.beginPath();hx.arc(Z/2,Z/2,R0,t,t+Math.PI*2/N+.02);hx.stroke()}
+    /* the brighter glow, narrower */
+    hx.filter='blur(5px)';for(let j=0;j<N;j++){const t=j/N*Math.PI*2,v=lum(t);if(v<.05)continue;hx.strokeStyle=`rgba(255,80,50,${al*v})`;hx.lineWidth=8;hx.beginPath();hx.arc(Z/2,Z/2,R0,t,t+Math.PI*2/N+.02);hx.stroke()}
+    /* a thin hot core only where the light is strongest */
+    hx.filter='blur(1.5px)';for(let j=0;j<N;j++){const t=j/N*Math.PI*2,v=lum(t);if(v<.35)continue;hx.strokeStyle=`rgba(255,150,120,${al*(v-.35)*1.4})`;hx.lineWidth=2.5;hx.beginPath();hx.arc(Z/2,Z/2,R0,t,t+Math.PI*2/N+.02);hx.stroke()}
+    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mk(hc),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=y;m.scale.set(PRX*sc*1.06,PRZ*sc*1.06,1);m.renderOrder=y<0?-5:-.1;G.add(m);return m});
+  /* spotlight on the middle, where the cards land: a bright, warm pool of light that draws the eye to the pile */
+  {const pc=document.createElement('canvas');pc.width=pc.height=512;const px=pc.getContext('2d'),pr=px.createRadialGradient(256,256,0,256,256,256);pr.addColorStop(0,'rgba(255,180,150,1)');pr.addColorStop(.22,'rgba(255,135,105,.85)');pr.addColorStop(.5,'rgba(245,55,28,.32)');pr.addColorStop(.75,'rgba(230,30,12,.1)');pr.addColorStop(1,'rgba(225,18,9,0)');px.fillStyle=pr;px.fillRect(0,0,512,512);flat(mk(pc),.012,-.2,T.AdditiveBlending,.6)}
+  /* the whole table radiates that colour: a soft glow spilling out past the edge into the room */
+  const radiant=(()=>{const rc=document.createElement('canvas');rc.width=rc.height=512;const rg2=rc.getContext('2d'),rr=rg2.createRadialGradient(256,256,0,256,256,256);rr.addColorStop(0,'rgba(225,18,9,0)');rr.addColorStop(.55,'rgba(225,18,9,.22)');rr.addColorStop(.75,'rgba(200,16,8,.14)');rr.addColorStop(1,'rgba(200,16,8,0)');rg2.fillStyle=rr;rg2.fillRect(0,0,512,512);
+    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mk(rc),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.y=.01;m.scale.set(PRX*1.45,PRZ*1.45,1);m.renderOrder=-.2;G.add(m);return m})();
+  /* third circle: a faint red line further in, fading in and out in the loop */
+  const ring3=(()=>{const rc=cv(),rx=rc.getContext('2d');rx.shadowBlur=12;rx.shadowColor='rgba(255,30,10,.9)';rx.strokeStyle='rgb(230,30,15)';rx.lineWidth=4;disc(rx,.62);rx.stroke();const m=flat(mk(rc),.008,-.3);m.visible=false;return m})();/* removed: the line between the arrow ring and the inner table outline */
   /* side wall, so the platform has thickness */
   {const wc=document.createElement('canvas');wc.width=4;wc.height=128;const wg=wc.getContext('2d'),lg=wg.createLinearGradient(0,0,0,128);lg.addColorStop(0,'#d42414');lg.addColorStop(.12,'#7a0e08');lg.addColorStop(1,'#2a0303');wg.fillStyle=lg;wg.fillRect(0,0,4,128);
-    const w=new T.Mesh(new T.CylinderGeometry(1,.985,1,128,1,true),new T.MeshBasicMaterial({map:mk(wc),depthWrite:false}));w.scale.set(PRX,PH,PRZ);w.position.y=-PH/2;w.renderOrder=-3;G.add(w)}
+    const w=new T.Mesh(new T.CylinderGeometry(1,.985,1,128,1,true),new T.MeshBasicMaterial({map:mk(wc),depthWrite:false}));w.scale.set(PRX,PH,PRZ);w.position.y=-PH/2;w.renderOrder=-3;w.visible=false;G.add(w)}/* no side wall: the table has no solid thickness */
   /* red halo that separates it from the background */
   const halo=(()=>{const h=document.createElement('canvas');h.width=h.height=512;const hg=h.getContext('2d'),r=hg.createRadialGradient(256,256,0,256,256,256);
     r.addColorStop(0,'rgba(255,60,20,0)');r.addColorStop(.74,'rgba(255,60,20,0)');r.addColorStop(.8,'rgba(255,70,25,.55)');r.addColorStop(.88,'rgba(200,30,10,.22)');r.addColorStop(1,'rgba(120,10,5,0)');hg.fillStyle=r;hg.fillRect(0,0,512,512);
-    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mk(h),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-PH;m.scale.set(PRX*1.25,PRZ*1.25,1);m.renderOrder=-4;G.add(m);return m})();
+    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mk(h),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-PH;m.scale.set(PRX*1.25,PRZ*1.25,1);m.renderOrder=-4;m.visible=false;G.add(m);return m})();/* no halo ring round the edge */
   /* glow ring on the rim, pulsed in the loop */
   const rimC=cv(),rgx=rimC.getContext('2d');rgx.shadowColor='rgba(255,90,40,1)';rgx.shadowBlur=40;rgx.strokeStyle='rgba(255,120,60,.9)';rgx.lineWidth=10;disc(rgx,.975);rgx.stroke();rgx.stroke();
-  const rim=flat(mk(rimC),.02,0,T.AdditiveBlending);
+  const rim=flat(mk(rimC),.02,0,T.AdditiveBlending);rim.visible=false;/* no glowing line at the very edge */
   /* centre light, pulsed in the loop */
-  const ccv=document.createElement('canvas');ccv.width=ccv.height=512;const cg=ccv.getContext('2d'),cr=cg.createRadialGradient(256,256,0,256,256,256);cr.addColorStop(0,'rgba(255,230,150,.9)');cr.addColorStop(.4,'rgba(255,190,80,.35)');cr.addColorStop(1,'rgba(255,150,50,0)');cg.fillStyle=cr;cg.fillRect(0,0,512,512);
-  const core=flat(mk(ccv),.03,0,T.AdditiveBlending,.6);
+  const ccv=document.createElement('canvas');ccv.width=ccv.height=512;const cg=ccv.getContext('2d'),cr=cg.createRadialGradient(256,256,0,256,256,256);cr.addColorStop(0,ta(MP[0],1));cr.addColorStop(.18,ta(MP[0],.92));cr.addColorStop(.38,ta(MP[1],.6));cr.addColorStop(.62,ta(MP[4],.25));cr.addColorStop(1,ta(MP[10],0));cg.fillStyle=cr;cg.fillRect(0,0,512,512);
+  const core=flat(mk(ccv),.03,0,T.NormalBlending,.8);/* normal blending, so it stays the palette's orange instead of adding up to yellow */
   /* two sets of facets that brighten in turn: a slow, faint shimmer */
-  const shim=[0,1].map(()=>{const sc=cv(),sg=sc.getContext('2d');disc(sg,.93);sg.clip();tri.forEach(t=>{if(Math.random()<.22){sg.fillStyle=`rgba(255,235,190,${.06+Math.random()*.12})`;path(sg,t);sg.fill()}});return flat(mk(sc),.015,0,T.AdditiveBlending)});
-  return {topM,rim,core,halo,shim};
+  const shim=[0,1].map(()=>{const sc=cv(),sg=sc.getContext('2d');tri.forEach(t=>{if(Math.random()<.22){sg.fillStyle=ta(MP[Math.floor(Math.random()*4)],.12+Math.random()*.22);path(sg,t);sg.fill()}});
+    /* soft fade toward the edge instead of a hard cut-off, so the shimmer never draws a pulsing circle */
+    {const fo=sg.createRadialGradient(C,C,0,C,C,C*.8);fo.addColorStop(0,'rgba(0,0,0,1)');fo.addColorStop(.5,'rgba(0,0,0,.6)');fo.addColorStop(1,'rgba(0,0,0,0)');sg.globalCompositeOperation='destination-in';sg.fillStyle=fo;sg.fillRect(0,0,S,S);sg.globalCompositeOperation='source-over'}
+    return flat(mk(sc),.015,0)});
+  /* big-card shine, like sunlight: light pours in from the upper left, a warm hot spot just off the middle with uneven rays fanning out the other way. Off until a big card is played */
+  const boost=(()=>{const Z=1024,bc=document.createElement('canvas');bc.width=bc.height=Z;const bg=bc.getContext('2d'),sx=Z*.3,sy=Z*.28,dir=Math.atan2(Z*.5-sy,Z*.5-sx);
+    bg.filter='blur(10px)';bg.globalCompositeOperation='lighter';
+    /* rays: random widths, lengths and strengths, so no two are alike */
+    for(let k=0;k<16;k++){const a=dir+(Math.random()-.5)*1.5,w=.025+Math.random()*.07,len=Z*(.45+Math.random()*.55),al=.12+Math.random()*.3;
+      const lg=bg.createLinearGradient(sx,sy,sx+Math.cos(a)*len,sy+Math.sin(a)*len);lg.addColorStop(0,`rgba(255,250,200,${al})`);lg.addColorStop(.5,`rgba(255,225,90,${al*.6})`);lg.addColorStop(1,'rgba(255,200,40,0)');
+      bg.fillStyle=lg;bg.beginPath();bg.moveTo(sx,sy);bg.lineTo(sx+Math.cos(a-w)*len,sy+Math.sin(a-w)*len);bg.lineTo(sx+Math.cos(a+w)*len,sy+Math.sin(a+w)*len);bg.closePath();bg.fill()}
+    /* the hot spot: stretched along the light's direction and sitting a little toward the source */
+    bg.save();bg.translate(Z*.44,Z*.43);bg.rotate(dir);bg.scale(1.7,1);const hs=bg.createRadialGradient(0,0,0,0,0,Z*.2);hs.addColorStop(0,'rgba(255,255,215,.95)');hs.addColorStop(.35,'rgba(255,238,120,.6)');hs.addColorStop(1,'rgba(255,200,40,0)');bg.fillStyle=hs;bg.fillRect(-Z,-Z,Z*2,Z*2);bg.restore();
+    /* a soft warm wash over the lit side */
+    const ws=bg.createRadialGradient(sx,sy,0,sx,sy,Z*.75);ws.addColorStop(0,'rgba(255,230,120,.35)');ws.addColorStop(1,'rgba(255,200,60,0)');bg.fillStyle=ws;bg.fillRect(0,0,Z,Z);
+    const m=flat(mk(bc),.035,0,T.AdditiveBlending,.95);m.material.opacity=0;m.userData.base=m.position.clone();return m})();
+  return {topM,rim,core,halo,shim,ring3,boost,radiant,sun:sunM,beams,halos};
 }
 function buildTable(){
   const tbl=tblG=new T.Group();scene.add(tbl);
   arena=buildArena();
-  const ac=document.createElement('canvas');ac.width=ac.height=512;const ag=ac.getContext('2d');ag.strokeStyle=ag.fillStyle='rgba(255,236,170,.95)';ag.lineWidth=30;
-  for(let q=0;q<2;q++){const a0=q*Math.PI+.45,e=q*Math.PI+Math.PI-.7;ag.beginPath();ag.arc(256,256,185,a0,e);ag.stroke();
+  /* circling arrows: a bright warm-gold head, and a body that grows fainter and dimmer all the way back to the tail */
+  const ac=document.createElement('canvas');ac.width=ac.height=512;const ag=ac.getContext('2d');ag.lineCap='round';
+  for(let q=0;q<2;q++){const a0=q*Math.PI+.45,e=q*Math.PI+Math.PI-.7,N=80;
+    /* the body is one smooth tapering band, filled with a sweep that fades from nothing at the tail to the head's gold */
+    const fr=(e-a0)/(Math.PI*2),cg=ag.createConicGradient(a0,256,256);cg.addColorStop(0,'rgba(255,110,70,0)');cg.addColorStop(fr*.35,'rgba(255,135,75,.25)');cg.addColorStop(fr*.75,'rgba(255,180,90,.7)');cg.addColorStop(fr,'rgba(255,205,100,1)');cg.addColorStop(Math.min(1,fr+.001),'rgba(255,205,100,0)');
+    ag.beginPath();for(let j=0;j<=N;j++){const u=j/N,t=a0+(e-a0)*u,w=(3+13*u)/2;ag.lineTo(256+Math.cos(t)*(185+w),256+Math.sin(t)*(185+w))}
+    for(let j=N;j>=0;j--){const u=j/N,t=a0+(e-a0)*u,w=(3+13*u)/2;ag.lineTo(256+Math.cos(t)*(185-w),256+Math.sin(t)*(185-w))}
+    ag.closePath();ag.fillStyle=cg;ag.fill();
     const px=256+Math.cos(e)*185,py=256+Math.sin(e)*185,tx=-Math.sin(e),ty=Math.cos(e),nx=Math.cos(e),ny=Math.sin(e);
-    ag.beginPath();ag.moveTo(px+tx*105,py+ty*105);ag.lineTo(px+nx*78,py+ny*78);ag.lineTo(px-nx*78,py-ny*78);ag.closePath();ag.fill()}
-  arrowsG=new T.Group();const ap=new T.Mesh(new T.PlaneGeometry(13,13),new T.MeshBasicMaterial({map:mk(ac),transparent:true,opacity:.42,depthWrite:false}));ap.rotation.x=-Math.PI/2;ap.position.y=.06;arrowsG.position.set(DISC.x,0,DISC.z);arrowsG.add(ap);tbl.add(arrowsG);
+    ag.save();ag.shadowColor='rgba(255,200,100,.9)';ag.shadowBlur=18;ag.fillStyle='rgb(255,205,100)';
+    ag.beginPath();ag.moveTo(px+tx*80,py+ty*80);ag.lineTo(px+nx*52,py+ny*52);ag.lineTo(px-nx*52,py-ny*52);ag.closePath();ag.fill();ag.restore()}
+  arrowsG=new T.Group();const ap=new T.Mesh(new T.PlaneGeometry(13,13),new T.MeshBasicMaterial({map:mk(ac),transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending})/* additive: the soft edges add light instead of leaving a dark fringe */);ap.rotation.x=-Math.PI/2;ap.position.y=.06;arrowsG.position.set(DISC.x,0,DISC.z);arrowsG.add(ap);tbl.add(arrowsG);
 }
-const BIG={skip:1,reverse:1,draw2:1.3,wild:1.1,wild4:1.8,'7':1,'0':1},waves=[],FLASH={skip:'⊘',reverse:'⇄',draw2:'+2',wild4:'+4','7':'7','0':'0'};
+const BIG={skip:1,reverse:1,draw2:1.3,wild:1.1,wild4:1.8,'7':1,'0':1},waves=[],FLASH={draw2:'+2',wild4:'+4','0':'0'};
 const iconCache={};
 function iconURL(c){const k=c.color+c.value;if(!iconCache[k]){const x=document.createElement('canvas');x.width=x.height=TW;const g=x.getContext('2d');g.translate(0,-(TH-TW)/2);drawCard(g,{...c,icon:true});iconCache[k]=x.toDataURL()}return iconCache[k]}
 /* where the pile's top card is on screen, and a size to scale the pops by */
@@ -1140,7 +1421,7 @@ function plus3d(n,color,dir){
 /* with chosen it only shows the pick: that slice rises and glows, the others sink and darken */
 /* colour wheel colours taken from the reference photo: bright flat top faces, a deeper shade on the side walls */
 const WHEELC={green:['#36d92a','#14b814'],yellow:['#f6e21c','#e6a800'],red:['#f21d1d','#c21010'],blue:['#38c6f0','#179ce0']};
-function wheel3d(chosen){
+function wheel3d(chosen,label){
   /* projected up out of the card: four flat quarters with a thin X-shaped gap; bright tops, darker see-through walls
      narrowing down into the card */
   const g=new T.Group(),R=3.3,H=2.8,slices=[];
@@ -1149,7 +1430,7 @@ function wheel3d(chosen){
     for(let i=0;i<=32;i++){const a=a0+(a1-a0)*i/32;pts.push(new T.Vector2(ox+R*Math.cos(a),oy+R*Math.sin(a)))}
     const [tc,sc]=WHEELC[col],m=holoMesh(new T.Shape(pts),H,tc,sc,.25);
     m.userData={color:col};g.add(m);slices.push(m)});
-  const lb=textSprite(chosen?chosen[0].toUpperCase()+chosen.slice(1)+'!':'Pick a color',.9);lb.position.set(0,H+1.2,-R*.55);g.add(lb);
+
   const o=add3d(g,{h:0,sc:1,face:false,bob:false,emerge:true,slices,dur:chosen?1.35:Infinity,upd:(o,e)=>{const grow=Math.max(.02,1-Math.pow(1-Math.min(1,e/.6),3));
     o.slices.forEach(m=>{
     /* the hovered or picked quarter is projected taller; once one is picked the rest sink and dim */
@@ -1205,13 +1486,16 @@ function sevenTargets(chooser){const g=state.game;chooser=chooser||state.youId;c
   if(meToo){const mine=g.players.find(p=>p.id===state.youId);out.push({pid:state.youId,a:-Math.PI/2,label:'You · '+g.hand.length})}
   return out}
 function syncPickers(){if(!ren)return;
-  if(pendingWild!==null&&!wheelO){const w=stagedAt+FXAT-performance.now();if(w>0){clearTimeout(syncPickers.w);syncPickers.w=setTimeout(syncPickers,w)}else wheelO=wheel3d()}if(pendingWild===null&&wheelO){end3d(wheelO);wheelO=null}
-  const g=state&&state.game,aw=g&&g.status==='playing'?g.awaitSwap:null;
+  const g=state&&state.game,aw=g&&g.status==='playing'?g.awaitSwap:null,awc=g&&g.status==='playing'?g.awaitColor:null;
+  if(awc&&!wheelO&&!colorSent){const w=topAt+(g.top.value==='wild4'?WHEEL4:FXAT)-performance.now();
+    if(w>0){clearTimeout(syncPickers.w);syncPickers.w=setTimeout(syncPickers,w)}
+    else{const mine=awc===state.youId,who=g.players.find(p=>p.id===awc);wheelO=wheel3d(null);wheelO.mine=mine}}
+  if(!awc&&wheelO){end3d(wheelO);wheelO=null}
   if(!aw)sevenHeld=false;
   const wait=topAt+FXAT-performance.now();if(aw&&FONT3D&&!sevenO&&!sevenHeld&&wait>0){clearTimeout(syncPickers.t);syncPickers.t=setTimeout(syncPickers,wait);return}
   if(aw&&FONT3D&&!sevenO&&!sevenHeld)sevenO=seven3d('7',sevenTargets(aw),g.top.color,aw===state.youId);if(!aw&&sevenO){end3d(sevenO);sevenO=null}}
 let sevenHeld=false;
-function pick3d(e){const list=wheelO?wheelO.slices:sevenO?sevenO.arrows:null;if(!list)return null;
+function pick3d(e){const list=wheelO?(wheelO.mine?wheelO.slices:[]):sevenO?sevenO.arrows:null;if(!list)return null;
   const r=cv.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,cam);return ray.intersectObjects(list,false)[0]?.object||null}
 function init3d(){
   if(ren)return;
@@ -1221,18 +1505,12 @@ function init3d(){
   scene.add(new T.AmbientLight(0xffffff,.62));const dl=new T.DirectionalLight(0xffffff,.6);dl.position.set(-4,10,7);scene.add(dl);
   reflG=new T.Group();reflG.scale.y=-1;scene.add(reflG);
   buildTable();buildPile();
-  {const pts=[[0,-.62],[.5,.02],[.5,.1],[.3,.3],[0,.3]].map(([x,y])=>new T.Vector2(x,y));
-    gem=new T.Group();const gm=new T.Mesh(new T.LatheGeometry(pts,8),new T.MeshPhongMaterial({color:0xffc400,emissive:0x4a2c00,specular:0xfff6c0,shininess:120,flatShading:true}));
-    const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d'),gg=gx.createRadialGradient(64,64,0,64,64,64);gg.addColorStop(0,'rgba(255,220,80,.45)');gg.addColorStop(1,'rgba(255,200,40,0)');gx.fillStyle=gg;gx.fillRect(0,0,128,128);
-    const halo=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(gc),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));halo.scale.set(1.8,1.8,1);
-    gem.add(halo,gm);gem.scale.setScalar(2.1);gem.visible=false;scene.add(gem);gem.userData={pile:true};gm.userData={pile:true}}
   addEventListener('resize',resize);resize();
   cv.onpointermove=e=>{if(wheelO||sevenO){const h=pick3d(e);(wheelO||sevenO).hover=h;cv.style.cursor=h?'pointer':'default';return}const m=pick(e);hov=m&&m.userData.key||null;cv.style.cursor=m?'pointer':'default'};
   cv.onclick=e=>{
     if(wheelO||sevenO){const h=pick3d(e);
-      if(h&&wheelO){socket.emit('play',{cardId:pendingWild,color:h.userData.color});pendingWild=null;pickSlice(wheelO,h.userData.color);wheelO.end=performance.now()+900;wheelO=null}
+      if(h&&wheelO){socket.emit('color',{color:h.userData.color});colorSent=true;pickSlice(wheelO,h.userData.color);wheelO.end=performance.now()+1300;wheelO=null}
       else if(h&&sevenO){socket.emit('swap',{target:h.userData.swap});pendingSeven=null;chooseArrow(sevenO,h.userData.swap)}
-      else if(wheelO){pendingWild=null;stagedWild=null}
       else return
       renderTable();return}
     if(performance.now()<dealUntil){toast('Dealing...');return}
@@ -1260,7 +1538,7 @@ const GLOWGEO=new T.PlaneGeometry(1.24,1.77),GLOWTEX=(()=>{const c=document.crea
   g.shadowColor='#ffcf1a';g.lineJoin='round';
   [[26,14,'rgba(255,214,40,.9)'],[12,6,'#fff3a0']].forEach(([b,w,k])=>{g.shadowBlur=b;g.strokeStyle=k;g.lineWidth=w;for(let i=0;i<2;i++){g.beginPath();g.roundRect(24,24,200,306,12);g.stroke()}});
   return new T.CanvasTexture(c)})();
-const FACEDOWN=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,-.1,0,'YXZ'));
+const FACEDOWN=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,PYAW,0,'YXZ'));
 /* a new card appears at `spawn` and flies to its spot along an arc; t0 = when it leaves (staggered while dealing) */
 function getCard(key,c,spawn,t0,rf,q0,dur){
   let o=cards.get(key);
@@ -1272,6 +1550,8 @@ function getCard(key,c,spawn,t0,rf,q0,dur){
     o={m,fm:m.children[0].material,bm:m.userData.bm,sh,key,pos:new T.Vector3(),q:new T.Quaternion(),s:1,fly:{t0:st,dur:dur||430,p0:spawn.clone(),q0:m.quaternion.clone(),s0:PS,spin:(Math.random()<.5?-1:1)*(.35+Math.random()*.3),snd:!q0}};
     if(rf){const r=cardMesh(reflMat(fm.map),true);r.visible=false;reflG.add(r);o.r=r}
     if(c){const ds=new T.Mesh(DROPGEO,DROPM);ds.position.set(-.035,-.012,-THICK/2-.008);ds.visible=false;m.add(ds);o.ds=ds}
+    /* another player's card (we see its back): a soft shadow on its far side, falling on the edges of the card it overlaps */
+    else{const ds=new T.Mesh(DROPGEO2,DROPM2);ds.position.set(.035,-.012,-THICK/2-.008);ds.visible=false;m.add(ds);o.ds=ds;o.opp=true}
     if(c){const gl=new T.Mesh(GLOWGEO,new T.MeshBasicMaterial({map:GLOWTEX,transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));gl.position.z=-THICK/2-.02;gl.visible=false;m.add(gl);o.gl=gl}
     o_gl=null;cards.set(key,o);
   }
@@ -1291,7 +1571,7 @@ function sync(g,quiet){
   /* deal order: one card to each player in turn, seven rounds */
   const wt=(round,pi)=>dealing?now+350+(round*np+pi)*DI:null;
   /* cards drawn right after a card is played (a +2 / +4 penalty) wait for the card to land and the big icon to show, then come in one by one */
-  drawWait=!quiet&&!dealing&&!discards.some(c=>c.id===g.top.id)?DRAWWAIT:0;
+  drawWait=!quiet&&!dealing&&!discards.some(c=>c.id===g.top.id)?DRAWWAIT:!quiet&&now-pickedAt<200?1100:0;
   cards.forEach(o=>{o.used=false;o.onPile=false});
   labels.forEach(l=>{scene.remove(l);l.material.map.dispose();l.material.dispose()});labels=[];hit=[];
   const top=pileTop(),opps=g.players.filter(p=>p.id!==my),m=opps.length,hz=HANDZ;seatPos={};HAND0.z=hz;
@@ -1311,7 +1591,7 @@ function sync(g,quiet){
       /* the other way round from before: in each hand the cards overlap from right to left as you look at them */
             /* players at the sides: the card nearest me is in front (left player: left to right, right player: right to left) */
       const lft=seatPos[p.id].x<DISC.x-1,side=Math.abs(seatPos[p.id].x-DISC.x)>1,ord=((ux>=0)!==lft)!==side?k-1-j:j;
-      fN.set(0,0,1).applyQuaternion(o.q);o.pos.addScaledVector(fN,ord*.07)}
+      fN.set(0,0,1).applyQuaternion(o.q);o.pos.addScaledVector(fN,ord*.07);o.back=ord===0/* the rearmost card has no card behind it to shade */}
   });
   pile.forEach(p=>{if(p.m.visible)hit.push(p.m)});
   const newTop=!quiet&&!dealing&&!discards.some(c=>c.id===g.top.id);
@@ -1323,7 +1603,7 @@ function sync(g,quiet){
       :getCard('c'+c.id,c,from||top,fresh?now:null,false,from?new T.Quaternion().setFromEuler(new T.Euler(-1.1,0,0,'YXZ')):null,LAND-20);
     o.onPile=true;place(o,DISC.x+r(c.id,53)*.9,DISC.y+i*.07,DISC.z+r(c.id,29)*.7,-Math.PI/2,r(c.id,37)*1.3,0,1.95);
     /* my own card (already on screen in my hand) flies from where it is, timed so it lands with the sound */
-    if(fresh&&had&&!o.fly&&o.m.position.distanceTo(o.pos)>.6)o.fly={t0:now,dur:LAND-20,p0:o.m.position.clone(),q0:o.m.quaternion.clone(),s0:o.m.scale.x,spin:(Math.random()<.5?-1:1)*.4,snd:false,on:1}});
+    if(fresh&&had&&o.m.position.distanceTo(o.pos)>.6)o.fly={t0:now-20,dur:LAND-20,p0:o.m.position.clone(),q0:o.m.quaternion.clone(),s0:o.m.scale.x,spin:(Math.random()<.5?-1:1)*.4,snd:false}});
   const order=c=>COLORS.indexOf(c.color)+(c.color==='wild'?10:0),myIdx=g.players.findIndex(p=>p.id===my);
   const hand=[...g.hand].sort((a,b)=>order(a)-order(b)||String(a.value).localeCompare(String(b.value),undefined,{numeric:true}));
   /* my hand: a gently bent fan facing the camera, as if held, its bottom running off the screen */
@@ -1336,10 +1616,9 @@ function sync(g,quiet){
     place(o,FR*Math.sin(a),HANDY+i*.075*Math.cos(-rx)-dr*ux,hz+i*.075*Math.sin(-rx)-dr*uz,rx,0,-a,HANDS);
     o.fm.color.setScalar(ok?1:.7);o.m.userData={key:o.key,cid:c.id};if(ok)hit.push(o.m);
   });
-  canDrawNow=g.status==='playing'&&!g.awaitSwap&&g.current===my&&(!!g.pending||g.drawnId===null);
-  if(canDrawNow)hit.push(gem.children[1]);
+  canDrawNow=g.status==='playing'&&!g.awaitSwap&&!g.awaitColor&&g.current===my&&(!!g.pending||g.drawnId===null);
   /* my turn and nothing in my hand can go on the pile: a bobbing marker over the deck says to draw */
-  needDraw=canDrawNow&&!g.pending&&!g.hand.some(c=>canPlay(g,c));
+  needDraw=canDrawNow&&!g.pending&&!g.hand.some(c=>playable(g,c));
   cards.forEach((o,k)=>{if(!o.used){drop(o);cards.delete(k)}});
   arrowsG.scale.x=g.direction===1?1:-1;
   if(!quiet){dirNow=g.direction;prevCur=g.current}
@@ -1377,18 +1656,26 @@ function loop(t){
   if(!document.body.classList.contains('tbl'))return;
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
   glowCol.lerp(glowTarget,.07);
-  if(arena){const s=t/1000;arena.core.material.opacity=.42+.14*Math.sin(s*1.1);arena.rim.material.opacity=.5+.3*Math.sin(s*1.6);arena.halo.material.opacity=.85+.15*Math.sin(s*1.6);
-    const w=.5+.5*Math.sin(s*.45);arena.shim[0].material.opacity=w;arena.shim[1].material.opacity=1-w}
+  if(arena){const s=t/1000;arena.core.material.opacity=.4+.08*Math.sin(s*1.1);arena.rim.material.opacity=.5+.3*Math.sin(s*1.6);arena.halo.material.opacity=.85+.15*Math.sin(s*1.6);
+    const w=.5+.5*Math.sin(s*.45);arena.shim[0].material.opacity=w;arena.shim[1].material.opacity=1-w;
+    /* sunlight: flares up fast, then slowly dies down while drifting a little the way the light points (never spinning) */
+    {const n=performance.now(),b=arena.boost,on=n>=shineFrom&&n<=shineTo,p=on?(n-shineFrom)/(shineTo-shineFrom):1;
+      b.material.opacity=on?Math.min(1,(n-shineFrom)/150)*Math.pow(1-p,1.4):0;b.position.set(b.userData.base.x+p*.9,b.userData.base.y,b.userData.base.z+p*.6)}
+    /* slow breathing, so the glow feels like it radiates */
+    {const br=.5+.5*Math.sin(s*.9);arena.radiant.material.opacity=.8+.2*br;arena.halos.forEach((h,i)=>{h.material.opacity=.75+.25*Math.sin(s*.5+i*2.1)});/* no turning: they only breathe a little */arena.sun.material.opacity=.88+.12*br}
+    arena.ring3.material.opacity=.06+.22*Math.pow(.5+.5*Math.sin(s*.8),2)}
   arrowsG.rotation.y-=dirNow*dt*.3;
   /* cards still waiting to be dealt are still in the pile */
   let inPile=0;cards.forEach(o=>{if(o.fly&&o.fly.snd&&t<o.fly.t0)inPile++});
-  if(state&&state.game)setPile(Math.ceil((state.game.drawCount+inPile)/7));
+  if(state&&state.game)setPile(Math.ceil((state.game.drawCount+inPile)/3.5));
   cards.forEach(o=>{
     const f=o.fly;
     if(f){
-      if(t<f.t0){o.m.visible=o.sh.visible=false;if(o.r)o.r.visible=false;return}
-      if(!f.on){f.on=1;o.m.visible=true;if(f.snd)beep('deal')}
-      const k=Math.min(1,(t-f.t0)/f.dur),e=1-Math.pow(1-k,3),u=1-e,lift=.9+f.p0.distanceTo(o.pos)*.1;
+      /* not left yet: hidden (a card that already started its flight is never hidden again) */
+      if(t<f.t0&&!f.on){o.m.visible=o.sh.visible=false;if(o.r)o.r.visible=false;return}
+      if(!f.on){f.on=1;if(f.snd)beep('deal')}
+      o.m.visible=true;
+      const k=Math.max(0,Math.min(1,(t-f.t0)/f.dur)),e=1-Math.pow(1-k,3),u=1-e,lift=.9+f.p0.distanceTo(o.pos)*.1;
       fC.addVectors(f.p0,o.pos).multiplyScalar(.5);fC.y+=lift;
       o.m.position.copy(f.p0).multiplyScalar(u*u).addScaledVector(fC,2*u*e).addScaledVector(o.pos,e*e);
       fQ.setFromAxisAngle(UPY,Math.sin(Math.PI*e)*f.spin);o.m.quaternion.copy(f.q0).slerp(o.q,e).premultiply(fQ);
@@ -1396,7 +1683,7 @@ function loop(t){
       if(k>=1)o.fly=null;
     }else{
       const h=o.ok&&hov===o.key;tv.copy(o.pos);if(o.hand){LV.set(0,1,0).applyQuaternion(o.q);tv.addScaledVector(LV,(o.ok?.32:0)+(h?.4:0))}
-      if(o.ds)o.ds.visible=o.hand;
+      if(o.ds)o.ds.visible=o.opp?!o.fly&&!o.onPile&&o.m.visible&&!o.back:o.hand;
       /* the card under the pointer in my hand gets a soft gold glow around its edge */
       if(o.gl){const gm=o.gl.material,want=o.hand&&h?1:0;gm.opacity+=(want-gm.opacity)*.25;o.gl.visible=gm.opacity>.02}
       const kf=1-Math.pow(.82,dt*60);o.m.position.lerp(tv,kf);o.m.quaternion.slerp(o.q,kf);
@@ -1408,17 +1695,14 @@ function loop(t){
       o.sh.position.set(o.m.position.x+.12+hh*.08,.02,o.m.position.z+.1+hh*.1);o.sh.rotation.y=e.y;
       o.sh.scale.set(o.m.scale.x,1,o.m.scale.x*Math.max(.35,Math.abs(Math.sin(e.x))));
       o.sh.material.opacity=.42/(1+hh*.25);o.sh.renderOrder=0;
-      /* no shadow under the cards in my own hand */
-      o.sh.visible=o.m.visible&&!o.hand;
+      /* no table shadow under the cards in my own hand, nor under the other players' standing hands (those get edge shadows instead) */
+      o.sh.visible=o.m.visible&&!o.hand&&!(o.opp&&!o.fly&&!o.onPile);
       /* cards lying on the pile: a darker, tight shadow right under each card, so it also falls on the card beneath it */
       if(o.onPile&&!o.fly){const lift=Math.max(0,o.m.position.y-o.pos.y);/* the shadow texture's dark core is smaller than its plane: scale it so the core is just bigger than the card */
         o.sh.position.set(o.m.position.x+.07+lift*.3,o.m.position.y-.02,o.m.position.z+.1+lift*.35);
         o.sh.scale.set(o.m.scale.x*1.45,1,o.m.scale.x*1.24);o.sh.material.opacity=.28/(1+lift*2);o.sh.renderOrder=2}}
-    if(o.r){o.r.position.copy(o.m.position);o.r.quaternion.copy(o.m.quaternion);o.r.scale.copy(o.m.scale);o.r.visible=o.m.visible}
+    if(o.r){o.r.position.copy(o.m.position);if(o.opp&&!o.fly&&!o.onPile)o.r.position.y-=.13;/* the standing cards hover a hair above the table: close the gap to their reflection */o.r.quaternion.copy(o.m.quaternion);o.r.scale.copy(o.m.scale);o.r.visible=o.m.visible}
   });
-  if(gem){const pt=pileTop();gem.visible=needDraw&&t>dealUntil;gem.position.set(pt.x,pt.y+1.5+Math.sin(t/220)*.22,pt.z+.2);gem.children[1].rotation.y+=dt*1.6;
-    if(gem.visible&&!gem.userData.lb){const lb=textSprite('DRAW',.42,'#ffe14a');lb.position.y=.85;gem.add(lb);gem.userData.lb=lb}
-    gem.children[0].material.opacity=.75+.25*Math.sin(t/220)}
   shk*=.9;if(shk<.01)shk=0;const j=shk*shk*.9,sk=smP?Math.max(0,1-(t-smT)/520):0,sa=smP*sk*sk*sk,dip=0;
   /* the slam: the whole table drops as if a hand hit it, then bounces back up and settles, tipping a little toward you */
   {const se=t-slT,y=slP&&se<900?-slP*.5*Math.exp(-se/210)*Math.sin(se*.024):0;scene.position.y=y;scene.rotation.x=-y*.03;if(se>=900)slP=0}

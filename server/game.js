@@ -5,6 +5,22 @@ export const COLORS = ['red', 'yellow', 'green', 'blue'];
 
 export class GameError extends Error {}
 
+// Pacing: after a card is played (or a colour / swap picked) nobody can move until its animation has played out
+// on everyone's screen, so fast players can't pile animations on top of each other. Times match the client's.
+// Only on when game.paced is set (the server sets it; the tests leave it off).
+const LOCK = { skip: 2400, reverse: 3000, draw2: 2500, wild: 1000, wild4: 3000, '0': 3100, '7': 900 };
+const LOCK_CARD = 900; // any other card: until it has landed
+const LOCK_DRAW = 450; // a card drawn from the deck
+const LOCK_COLOR = 1500; // the picked colour rising out of the palette
+const LOCK_SWAP = 2400; // the picked 7 arrow, then the hands travelling
+const penaltyLock = (n, wait) => wait + n * 230 + 300; // penalty cards fly in one by one
+function lock(game, ms) {
+  if (game.paced) game.lockUntil = Math.max(game.lockUntil || 0, Date.now() + ms);
+}
+function checkLock(game) {
+  if (game.paced && Date.now() < (game.lockUntil || 0)) throw new GameError('Wait for the last card to finish');
+}
+
 export function createDeck() {
   const deck = [];
   let id = 0;
@@ -49,6 +65,7 @@ export function createGame(players, rng = Math.random) {
     pendingKind: null,
     unoVulnerable: null, // player id who can be caught for not saying UNO
     awaitSwap: null, // player id who played a 7 and still has to pick who to swap with
+    awaitColor: null, // player id whose wild / +4 is on the pile and who still has to pick its colour
     lastSwap: null, // { seq, moves: [[fromId, toId], ...] } the last hands that changed owner, so clients can animate it
     status: 'playing',
     winner: null,
@@ -96,6 +113,8 @@ function requireTurn(game, playerId) {
 export function playCard(game, playerId, cardId, chosenColor, target, rng = Math.random) {
   if (game.status !== 'playing') throw new GameError('The game is over');
   if (game.awaitSwap) throw new GameError('Waiting for a 7 swap');
+  if (game.awaitColor) throw new GameError('Waiting for a colour to be picked');
+  checkLock(game);
   const idx = game.players.findIndex((x) => x.id === playerId);
   const p = game.players[idx];
   if (!p) throw new GameError('You are not in this game');
@@ -114,7 +133,8 @@ export function playCard(game, playerId, cardId, chosenColor, target, rng = Math
     if (game.drawnId !== null && card.id !== game.drawnId) throw new GameError('You can only play the card you just drew');
     if (!isPlayable(game, card)) throw new GameError('That card cannot be played now');
   }
-  if (card.color === 'wild' && !COLORS.includes(chosenColor)) throw new GameError('Choose a color');
+  // A wild may name its colour now, or be placed first and the colour picked afterwards with chooseColor
+  if (card.color === 'wild' && chosenColor != null && !COLORS.includes(chosenColor)) throw new GameError('Choose a color');
   let swapWith = null;
   // A 7 may name its target now, or be placed first and the target picked afterwards with chooseSwap
   if (card.value === '7' && target != null) {
@@ -124,7 +144,9 @@ export function playCard(game, playerId, cardId, chosenColor, target, rng = Math
 
   p.hand = p.hand.filter((c) => c.id !== cardId);
   game.discard.push(card);
-  game.color = card.color === 'wild' ? chosenColor : card.color;
+  lock(game, LOCK[card.value] || LOCK_CARD);
+  if (card.color !== 'wild') game.color = card.color;
+  else if (chosenColor != null) game.color = chosenColor;
   game.unoVulnerable = null;
   if (jump) {
     game.current = idx;
@@ -139,6 +161,17 @@ export function playCard(game, playerId, cardId, chosenColor, target, rng = Math
   if (p.hand.length === 1 && !p.saidUno) game.unoVulnerable = p.id;
   if (p.hand.length > 1) p.saidUno = false;
 
+  if (card.color === 'wild' && chosenColor == null) {
+    game.awaitColor = p.id;
+    syncUno(game);
+    return game;
+  }
+  applyEffect(game, p, card, swapWith, rng);
+  return game;
+}
+
+// What a card does once it is on the pile (and, for a wild, its colour is known)
+function applyEffect(game, p, card, swapWith, rng) {
   switch (card.value) {
     case 'skip':
       advance(game, 2);
@@ -157,6 +190,7 @@ export function playCard(game, playerId, cardId, chosenColor, target, rng = Math
       {
         const v = game.players[game.current];
         if (!v.hand.some((c) => c.value === game.pendingKind)) {
+          lock(game, Math.max(card.value === 'wild4' ? LOCK_COLOR : LOCK.draw2, penaltyLock(game.pending, card.value === 'wild4' ? 1100 : 1200)));
           takeCards(game, v, game.pending, rng);
           game.pending = 0;
           game.pendingKind = null;
@@ -168,7 +202,7 @@ export function playCard(game, playerId, cardId, chosenColor, target, rng = Math
       if (!swapWith) {
         game.awaitSwap = p.id;
         syncUno(game);
-        return game;
+        return;
       }
       swapHands(game, p, swapWith);
       advance(game, 1);
@@ -189,6 +223,19 @@ export function playCard(game, playerId, cardId, chosenColor, target, rng = Math
       advance(game, 1);
   }
   syncUno(game);
+}
+
+// The player who placed a wild or +4 picks its colour; then the card takes effect.
+export function chooseColor(game, playerId, color, rng = Math.random) {
+  if (game.status !== 'playing') throw new GameError('The game is over');
+  if (game.awaitColor !== playerId) throw new GameError('There is no colour to pick');
+  if (!COLORS.includes(color)) throw new GameError('Choose a color');
+  checkLock(game);
+  const p = game.players.find((x) => x.id === playerId);
+  lock(game, LOCK_COLOR);
+  game.color = color;
+  game.awaitColor = null;
+  applyEffect(game, p, topCard(game), null, rng);
   return game;
 }
 
@@ -210,7 +257,9 @@ export function chooseSwap(game, playerId, target) {
   const p = game.players.find((x) => x.id === playerId);
   const other = game.players.find((x) => x.id === target);
   if (!other || other.id === playerId) throw new GameError('Choose a player to swap hands with');
+  checkLock(game);
   swapHands(game, p, other);
+  lock(game, LOCK_SWAP);
   game.awaitSwap = null;
   advance(game, 1);
   syncUno(game);
@@ -226,7 +275,10 @@ function syncUno(game) {
 export function drawCard(game, playerId, rng = Math.random) {
   const p = requireTurn(game, playerId);
   if (game.awaitSwap) throw new GameError('Waiting for a 7 swap');
+  if (game.awaitColor) throw new GameError('Waiting for a colour to be picked');
+  checkLock(game);
   if (game.pending) {
+    lock(game, penaltyLock(game.pending, 0));
     takeCards(game, p, game.pending, rng);
     game.pending = 0;
     game.pendingKind = null;
@@ -236,6 +288,7 @@ export function drawCard(game, playerId, rng = Math.random) {
   }
   if (game.drawnId !== null) throw new GameError('You already drew. Play that card or pass');
   game.unoVulnerable = null;
+  lock(game, LOCK_DRAW);
   const before = p.hand.length;
   takeCards(game, p, 1, rng);
   const drew = p.hand.length > before ? p.hand[p.hand.length - 1] : null;
@@ -248,7 +301,9 @@ export function drawCard(game, playerId, rng = Math.random) {
 export function passTurn(game, playerId) {
   requireTurn(game, playerId);
   if (game.awaitSwap) throw new GameError('Waiting for a 7 swap');
+  if (game.awaitColor) throw new GameError('Waiting for a colour to be picked');
   if (game.drawnId === null) throw new GameError('Draw a card before passing');
+  checkLock(game);
   game.unoVulnerable = null;
   advance(game, 1);
   return game;
@@ -297,6 +352,7 @@ export function viewFor(game, playerId) {
     winner: game.winner,
     canCatch: game.unoVulnerable,
     awaitSwap: game.awaitSwap,
+    awaitColor: game.awaitColor,
     lastSwap: game.lastSwap,
   };
 }

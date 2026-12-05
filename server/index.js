@@ -98,6 +98,8 @@ io.on('connection', (socket) => {
     if (room.game && room.game.status === 'playing') return;
     const here = room.players.filter((p) => p.connected);
     room.game = G.createGame(here.map(({ id, name }) => ({ id, name })));
+    room.game.paced = true;
+    room.game.lockUntil = Date.now() + 350 + here.length * 7 * 115 + 900; // the opening deal
     broadcast(room);
   }));
 
@@ -109,6 +111,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('play', act((g, pid, { cardId, color, target }) => G.playCard(g, pid, cardId, color, target)));
+  socket.on('color', act((g, pid, { color }) => G.chooseColor(g, pid, color)));
   socket.on('swap', act((g, pid, { target }) => G.chooseSwap(g, pid, target)));
   socket.on('draw', act((g, pid) => G.drawCard(g, pid)));
   socket.on('pass', act((g, pid) => G.passTurn(g, pid)));

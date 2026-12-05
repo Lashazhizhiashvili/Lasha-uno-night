@@ -68,14 +68,33 @@ test('reverse acts like skip with two players', () => {
   assert.equal(g.current, 0);
 });
 
-test('wild needs a color and wild4 makes next player draw 4', () => {
+test('wild with a colour named up front: wild4 makes next player draw 4', () => {
   const g = rigged(3);
   g.players[0].hand = [card(1, 'wild', 'wild4'), card(2, 'red', '1')];
   g.players[1].hand = [card(3, 'blue', '4')];
-  assert.throws(() => G.playCard(g, 'p0', 1), /Choose a color/);
+  assert.throws(() => G.playCard(g, 'p0', 1, 'pink'), /Choose a color/);
   G.playCard(g, 'p0', 1, 'blue');
   assert.equal(g.color, 'blue');
   assert.equal(g.pending, 0);
+  assert.equal(g.players[1].hand.length, 5);
+  assert.equal(g.current, 2);
+});
+
+test('a wild can be placed first, then its colour picked', () => {
+  const g = rigged(3);
+  g.players[0].hand = [card(1, 'wild', 'wild4'), card(2, 'red', '1')];
+  g.players[1].hand = [card(3, 'blue', '4')];
+  G.playCard(g, 'p0', 1);
+  assert.equal(G.topCard(g).id, 1);
+  assert.equal(g.awaitColor, 'p0');
+  assert.equal(g.current, 0);
+  assert.equal(g.players[1].hand.length, 1); // the +4 only hits once the colour is picked
+  assert.throws(() => G.drawCard(g, 'p0'), /colour/);
+  assert.throws(() => G.chooseColor(g, 'p1', 'red'), /no colour/);
+  assert.throws(() => G.chooseColor(g, 'p0', 'pink'), /Choose a color/);
+  G.chooseColor(g, 'p0', 'green');
+  assert.equal(g.color, 'green');
+  assert.equal(g.awaitColor, null);
   assert.equal(g.players[1].hand.length, 5);
   assert.equal(g.current, 2);
 });
@@ -210,3 +229,17 @@ test('Jump-In: identical card plays out of turn and moves the turn to you', () =
   assert.equal(g.current, 0);
 });
 const topCardId = (g) => g.discard[g.discard.length - 1].id;
+
+test('paced games refuse moves until the last card has finished', () => {
+  const g = rigged(3);
+  g.paced = true;
+  g.players[0].hand = [card(1, 'red', 'skip'), card(2, 'red', '1')];
+  g.players[2].hand = [card(3, 'red', '5'), card(4, 'blue', '2')];
+  G.playCard(g, 'p0', 1);
+  assert.equal(g.current, 2);
+  assert.throws(() => G.playCard(g, 'p2', 3), /Wait for the last card/);
+  assert.throws(() => G.drawCard(g, 'p2'), /Wait for the last card/);
+  g.lockUntil = Date.now() - 1; // the skip animation is over
+  G.playCard(g, 'p2', 3);
+  assert.equal(G.topCard(g).id, 3);
+});
