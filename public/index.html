@@ -352,6 +352,13 @@ body{background:radial-gradient(ellipse 60% 55% at 8% 6%,#6c0508 0,transparent 7
 .hud .aura u:nth-of-type(6){left:70%;top:18%;animation-delay:-2.65s}
 .hud .aura u:nth-of-type(7){left:78%;top:30%;animation-delay:-3.18s}
 .hud .aura u:nth-of-type(8){left:62%;top:15%;animation-delay:-3.71s}
+/* brighter turn shine, so it stands out from the orange table: a white-hot core, a stronger lemon starburst and a bright edge glow */
+.hud .aura::before{background:radial-gradient(circle,#fff 0,#fffde8 12%,rgba(255,250,150,.95) 22%,rgba(255,236,60,.7) 32%,rgba(255,226,40,.28) 44%,rgba(255,220,0,0) 58%)!important}
+.hud .aura em:nth-of-type(1){background:radial-gradient(circle,#fffef0 0,rgba(255,250,120,.95) 22%,rgba(255,240,60,.6) 38%,rgba(255,230,0,0) 56%)!important;filter:drop-shadow(0 0 4px #fff)}
+.hud .aura em:nth-of-type(2){background:radial-gradient(circle,#fff 0,rgba(255,255,200,.9) 26%,rgba(255,248,120,.45) 44%,rgba(255,240,0,0) 60%)!important}
+.hud .aura em:nth-of-type(3){background:repeating-conic-gradient(rgba(255,255,220,.85) 0 4deg,transparent 4deg 15deg)!important}
+.hud .aura i:nth-of-type(1){background:radial-gradient(ellipse 50% 50%,rgba(255,252,180,.95),rgba(255,240,80,.5) 45%,rgba(255,230,0,0) 72%)!important}
+.hud.on .frame{box-shadow:0 0 0 3px #fffbe0,0 0 18px 6px rgba(255,255,210,.95),0 0 40px 14px rgba(255,240,120,.6)!important}
 /* picture picker on the home screen */
 .avpick{display:flex;gap:12px}
 .avpick .frame{width:60px;cursor:pointer;padding:0;font-size:1.8rem;opacity:.65;transition:transform .15s,opacity .15s}
@@ -657,7 +664,7 @@ function seatAt(t){const u=Math.min(1.999,t*2),i=Math.floor(u),k=u-i,a=SEATK[i],
 let slT=0,slP=0,ren,scene,cam,facets,tris=[],facetGeo,rimMats=[],BACK,hov=null,hit=[],labels=[],shk=0,last=0,prevCur=null,seatPos={},dirNow=1;
 const glowCol=new T.Color(HEX.red),glowTarget=new T.Color(HEX.red),cards=new Map(),ray=new T.Raycaster(),mouse=new T.Vector2(),tv=new T.Vector3(),texCache={};
 let discards=[],arrowsG,reflG,tblG,spawnN=0,AX=1,ZS=1,dealUntil=0,dealt=false;
-let HANDY=1.75,HANDZ=9.4,HANDS=1.85,canDrawNow=false,gem;
+let HANDY=1.75,HANDZ=9.4,HANDS=1.85,canDrawNow=false,needDraw=false,gem;
 const PILE=new T.Vector3(-6.2,0,-4),DISC=new T.Vector3(0,.1,1.6),HAND0=new T.Vector3(0,1.6,6.3),R=11;
 /* the arena: an ellipse on the floor (half-widths PRX x PRZ), raised PH above the void */
 const PRX=12.4,PRZ=8.4,PH=.9;let arena=null;
@@ -1307,12 +1314,16 @@ function sync(g,quiet){
       fN.set(0,0,1).applyQuaternion(o.q);o.pos.addScaledVector(fN,ord*.07)}
   });
   pile.forEach(p=>{if(p.m.visible)hit.push(p.m)});
+  const newTop=!quiet&&!dealing&&!discards.some(c=>c.id===g.top.id);
   if(!discards.some(c=>c.id===g.top.id)){discards.push(g.top);if(discards.length>7)discards.shift()}
   const r=(id,q)=>((id*q)%100)/100-.5,from=seatPos[prevCur];
   discards.forEach((c,i)=>{
+    const fresh=newTop&&c.id===g.top.id,had=cards.has('c'+c.id);
     const o=dealing?getCard('c'+c.id,c,top,now+350+np*7*DI+250,false,null,520)
-      :getCard('c'+c.id,c,from||top,null,false,from?new T.Quaternion().setFromEuler(new T.Euler(-1.1,0,0,'YXZ')):null,520);
-    o.onPile=true;place(o,DISC.x+r(c.id,53)*.9,DISC.y+i*.07,DISC.z+r(c.id,29)*.7,-Math.PI/2,r(c.id,37)*1.3,0,1.95)});
+      :getCard('c'+c.id,c,from||top,fresh?now:null,false,from?new T.Quaternion().setFromEuler(new T.Euler(-1.1,0,0,'YXZ')):null,LAND-20);
+    o.onPile=true;place(o,DISC.x+r(c.id,53)*.9,DISC.y+i*.07,DISC.z+r(c.id,29)*.7,-Math.PI/2,r(c.id,37)*1.3,0,1.95);
+    /* my own card (already on screen in my hand) flies from where it is, timed so it lands with the sound */
+    if(fresh&&had&&!o.fly&&o.m.position.distanceTo(o.pos)>.6)o.fly={t0:now,dur:LAND-20,p0:o.m.position.clone(),q0:o.m.quaternion.clone(),s0:o.m.scale.x,spin:(Math.random()<.5?-1:1)*.4,snd:false,on:1}});
   const order=c=>COLORS.indexOf(c.color)+(c.color==='wild'?10:0),myIdx=g.players.findIndex(p=>p.id===my);
   const hand=[...g.hand].sort((a,b)=>order(a)-order(b)||String(a.value).localeCompare(String(b.value),undefined,{numeric:true}));
   /* my hand: a gently bent fan facing the camera, as if held, its bottom running off the screen */
@@ -1327,6 +1338,8 @@ function sync(g,quiet){
   });
   canDrawNow=g.status==='playing'&&!g.awaitSwap&&g.current===my&&(!!g.pending||g.drawnId===null);
   if(canDrawNow)hit.push(gem.children[1]);
+  /* my turn and nothing in my hand can go on the pile: a bobbing marker over the deck says to draw */
+  needDraw=canDrawNow&&!g.pending&&!g.hand.some(c=>canPlay(g,c));
   cards.forEach((o,k)=>{if(!o.used){drop(o);cards.delete(k)}});
   arrowsG.scale.x=g.direction===1?1:-1;
   if(!quiet){dirNow=g.direction;prevCur=g.current}
@@ -1386,7 +1399,7 @@ function loop(t){
       if(o.ds)o.ds.visible=o.hand;
       /* the card under the pointer in my hand gets a soft gold glow around its edge */
       if(o.gl){const gm=o.gl.material,want=o.hand&&h?1:0;gm.opacity+=(want-gm.opacity)*.25;o.gl.visible=gm.opacity>.02}
-      o.m.position.lerp(tv,.18);o.m.quaternion.slerp(o.q,.18);
+      const kf=1-Math.pow(.82,dt*60);o.m.position.lerp(tv,kf);o.m.quaternion.slerp(o.q,kf);
       /* a card sliding onto the pile from my hand bends a little on the way, then lies flat */
       setBend(o,o.onPile?Math.min(.18,o.m.position.distanceTo(tv)*.045):0);
       const pu=o.pulse?Math.max(0,1-(t-o.pulse)/260):0;o.m.scale.setScalar(o.m.scale.x+(o.s*(1+.4*pu)-o.m.scale.x)*.3);
@@ -1403,7 +1416,9 @@ function loop(t){
         o.sh.scale.set(o.m.scale.x*1.45,1,o.m.scale.x*1.24);o.sh.material.opacity=.28/(1+lift*2);o.sh.renderOrder=2}}
     if(o.r){o.r.position.copy(o.m.position);o.r.quaternion.copy(o.m.quaternion);o.r.scale.copy(o.m.scale);o.r.visible=o.m.visible}
   });
-  if(gem){const pt=pileTop();gem.visible=false;gem.position.set(pt.x,pt.y+1.5+Math.sin(t/300)*.15,pt.z+.2);gem.children[1].rotation.y+=dt*1.6}
+  if(gem){const pt=pileTop();gem.visible=needDraw&&t>dealUntil;gem.position.set(pt.x,pt.y+1.5+Math.sin(t/220)*.22,pt.z+.2);gem.children[1].rotation.y+=dt*1.6;
+    if(gem.visible&&!gem.userData.lb){const lb=textSprite('DRAW',.42,'#ffe14a');lb.position.y=.85;gem.add(lb);gem.userData.lb=lb}
+    gem.children[0].material.opacity=.75+.25*Math.sin(t/220)}
   shk*=.9;if(shk<.01)shk=0;const j=shk*shk*.9,sk=smP?Math.max(0,1-(t-smT)/520):0,sa=smP*sk*sk*sk,dip=0;
   /* the slam: the whole table drops as if a hand hit it, then bounces back up and settles, tipping a little toward you */
   {const se=t-slT,y=slP&&se<900?-slP*.5*Math.exp(-se/210)*Math.sin(se*.024):0;scene.position.y=y;scene.rotation.x=-y*.03;if(se>=900)slP=0}
