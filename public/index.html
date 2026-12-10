@@ -497,7 +497,7 @@ document.getElementById('fg').innerHTML=embers(few(16),0,1,true)+orbs(few(18))+e
 
 /* volumes 0..1, kept between visits; card sounds off when their slider is at 0 */
 const num=(k,d)=>{const v=parseFloat(store.get(k));return isNaN(v)?d:Math.max(0,Math.min(1,v))};
-let sfxVol=num('sfxVol',store.get('mute')==='1'?0:1),musVol=num('musVol',.4),muted=sfxVol===0,ac;
+let sfxVol=num('sfxVol',store.get('mute')==='1'?0:1),musVol=num('musVol',.05),muted=sfxVol===0,ac;
 let AC,NB;
 function actx(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b;const m=AC.createDynamicsCompressor(),v=AC.createGain();v.gain.value=sfxVol;m.connect(v);v.connect(AC.destination);AC.out=m;AC.vol=v}if(AC.state==='suspended')AC.resume();return AC}
 function noise(t,dur,type,f0,f1,q,vol){const a=AC.createBufferSource();a.buffer=NB;a.playbackRate.value=.85+Math.random()*.3;const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);a.connect(f);f.connect(g);g.connect(AC.out);a.start(t,Math.random()*.4);a.stop(t+dur+.05)}
@@ -553,13 +553,21 @@ bgm.onerror=()=>{missing.add(fileOf(cur()));paintSet();if(setp.classList.contain
 function playMusic(restart){const x=cur();if(!musOn||musVol===0||missing.has(fileOf(x))){bgm.pause();return}
   const src='music/'+fileOf(x)+'.mp3';bgm.loop=!x.f;
   if(!bgm.src.endsWith(src)){bgm.src=src;restart=true}
-  const go=()=>{if(restart||(x.f&&(bgm.currentTime<x.s||(x.e&&bgm.currentTime>=x.e))))bgm.currentTime=x.s||0};
+  const go=()=>{if(resumeAt!=null){const p=resumeAt;resumeAt=null;if(!restart||!x.f||(p>=x.s&&(!x.e||p<x.e))){bgm.currentTime=p;return}}if(restart||(x.f&&(bgm.currentTime<x.s||(x.e&&bgm.currentTime>=x.e))))bgm.currentTime=x.s||0};
   bgm.readyState>=1?go():bgm.addEventListener('loadedmetadata',go,{once:true});bgm.volume=musVol;bgm.play().catch(()=>{})}
 /* a chapter song loops back to its own start instead of running into the next song */
 bgm.ontimeupdate=()=>{const x=cur();if(x.f&&x.e&&bgm.currentTime>=x.e)bgm.currentTime=x.s};
 bgm.onended=()=>{const x=cur();bgm.currentTime=x.s||0;bgm.play().catch(()=>{})};
 /* first tap anywhere starts the music */
-addEventListener('pointerdown',()=>playMusic(),{once:true});addEventListener('keydown',()=>playMusic(),{once:true});
+/* after a refresh: carry on from the same spot. Browsers only allow sound once the page has been tapped,
+   so it tries straight away, and if that is blocked it starts on the first tap or key */
+let resumeAt=null;{const m=(tabStore.get('musPos')||'').split('|');if(m[0]===song&&+m[1]>0)resumeAt=+m[1]}
+const savePos=()=>{if(!bgm.paused&&bgm.currentTime>0)tabStore.set('musPos',song+'|'+bgm.currentTime.toFixed(1))};
+setInterval(savePos,1000);addEventListener('pagehide',savePos);
+const kick=()=>{if(!bgm.paused)return unarm();playMusic();if(!musOn||musVol===0)unarm()};
+const unarm=()=>['pointerdown','click','touchend','keydown'].forEach(k=>removeEventListener(k,kick,true));
+['pointerdown','click','touchend','keydown'].forEach(k=>addEventListener(k,kick,true));
+bgm.addEventListener('playing',unarm);playMusic();
 /* pause when the tab is hidden (phones keep playing otherwise) */
 document.addEventListener('visibilitychange',()=>{document.hidden?bgm.pause():playMusic()});
 const muteBtn=document.getElementById('mute'),setp=document.getElementById('setp');
@@ -576,8 +584,8 @@ setp.onclick=e=>{const b=e.target.closest('button');if(e.target===setp||(b&&b.da
   if(b.dataset.gfx){const k=b.dataset.gfx;if(k===GFX2)return;store.set('gfx',k);GFX2=k;
     /* before the 3D table exists the change applies at once; once it is built, a reload rebuilds it (your seat is kept) */
     if(ren){location.reload();return}LOW=k==='low'||(k==='auto'&&PHONE);document.documentElement.classList.toggle('low',LOW);pr0();paintBg();paintSet();return}
-  if(b.dataset.mon){musOn=b.dataset.mon==='1';store.set('musOn',musOn?'1':'0');if(musOn&&musVol===0){musVol=.4;store.set('musVol',musVol)}playMusic();paintSet();return}
-  if(b.dataset.song){song=b.dataset.song;store.set('song',song);missing.delete(fileOf(cur()));musOn=true;store.set('musOn','1');if(musVol===0){musVol=.4;store.set('musVol',musVol)}playMusic(true);paintSet()}};
+  if(b.dataset.mon){musOn=b.dataset.mon==='1';store.set('musOn',musOn?'1':'0');if(musOn&&musVol===0){musVol=.05;store.set('musVol',musVol)}playMusic();paintSet();return}
+  if(b.dataset.song){song=b.dataset.song;store.set('song',song);missing.delete(fileOf(cur()));musOn=true;store.set('musOn','1');if(musVol===0){musVol=.05;store.set('musVol',musVol)}playMusic(true);paintSet()}};
 setp.oninput=e=>{const i=e.target;if(!i.dataset.vol)return;const v=i.value/100;i.nextElementSibling.textContent=i.value;
   if(i.dataset.vol==='mus'){musVol=v;store.set('musVol',v);if(v>0&&!musOn){musOn=true;store.set('musOn','1')}playMusic();muteBtn.querySelector('b').textContent=musOn&&musVol>0?'⚙':'🔇'}
   else{sfxVol=v;muted=v===0;store.set('sfxVol',v);if(AC&&AC.vol)AC.vol.gain.value=v}};
