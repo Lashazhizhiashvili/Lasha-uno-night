@@ -893,11 +893,15 @@ const SHAPE=(()=>{const w=1,h=CH,r=CRAD,x=-w/2,y=-h/2,s=new T.Shape(),P=Math.PI;
   const line=(x0,y0,x1,y1)=>{for(let i=1;i<=12;i++)s.lineTo(x0+(x1-x0)*i/12,y0+(y1-y0)*i/12)};
   s.moveTo(x+r,y);line(x+r,y,x+w-r,y);s.absarc(x+w-r,y+r,r,-P/2,0);line(x+w,y+r,x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,P/2);
   line(x+w-r,y+h,x+r,y+h);s.absarc(x+r,y+h-r,r,P/2,P);line(x,y+h-r,x,y+r);s.absarc(x+r,y+r,r,P,P*1.5);return s})();
-const GEO=(()=>{const g=new T.PlaneGeometry(1,CH,20,30),p=g.attributes.position,uv=g.attributes.uv,r=CRAD;
-  for(let i=0;i<p.count;i++){let X=p.getX(i),Y=p.getY(i);const cx=Math.sign(X)*(.5-r),cy=Math.sign(Y)*(CH/2-r),dx=X-cx,dy=Y-cy;
-    /* a grid point in a corner square but outside the rounding moves onto the arc */
-    if(Math.abs(X)>.5-r&&Math.abs(Y)>CH/2-r){const d=Math.hypot(dx,dy);if(d>r){X=cx+dx/d*r;Y=cy+dy/d*r;p.setXY(i,X,Y)}}
-    uv.setXY(i,X+.5,Y/CH+.5)}return g})();
+/* card face: a strip of thin columns across the card (about 60 triangles instead of 1200). Bending only curves the
+   card left to right, so columns are all it needs; they are packed closer in the rounded corners so the arcs stay round */
+const GEO=(()=>{const r=CRAD,xs=[];for(let i=0;i<=8;i++)xs.push(-.5+r*(1-Math.cos(i/8*Math.PI/2)));
+  for(let i=1;i<12;i++)xs.push(-.5+r+(1-2*r)*i/12);for(let i=8;i>=0;i--)xs.push(-xs[i]);
+  const pos=[],uv=[],idx=[];xs.forEach(x=>{const e=Math.abs(x)-(.5-r),h=CH/2-r+(e>0?Math.sqrt(Math.max(0,r*r-e*e)):r);
+    pos.push(x,-h,0,x,h,0);uv.push(x+.5,-h/CH+.5,x+.5,h/CH+.5)});
+  for(let i=0;i<xs.length-1;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setAttribute('normal',new T.Float32BufferAttribute(pos.map((v,i)=>i%3===2?1:0),3));g.setIndex(idx);return g})();
 /* the card body is only the side wall of an extrusion (its caps are hidden), so the printed faces never fight a white cap */
 const THICK=.008,BODY=(()=>{const g=new T.ExtrudeGeometry(SHAPE,{depth:THICK,bevelEnabled:false,curveSegments:10});g.translate(0,0,-THICK/2);
   const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setY(i,p.getZ(i)/THICK+.5);return g})();
@@ -1644,11 +1648,11 @@ function adapt(dt){if(!LOW||PR<=1)return;fpsN++;fpsT+=dt;if(fpsN<90)return;const
   if(avg>1/45){PR=Math.max(1,PR-.25);ren.setPixelRatio(PR);ren.setSize(innerWidth,innerHeight)}}
 function init3d(){
   if(ren)return;
-  ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});ren.setPixelRatio(PR);ren.setClearColor(0,0);
+  ren=new T.WebGLRenderer({canvas:cv,antialias:!LOW,alpha:true,powerPreference:'high-performance'});ren.setPixelRatio(PR);ren.setClearColor(0,0);
   scene=new T.Scene();cam=new T.PerspectiveCamera(32,1,.1,100);
   BACK=new T.MeshBasicMaterial({map:cardTex(null)});
   scene.add(new T.AmbientLight(0xffffff,.62));const dl=new T.DirectionalLight(0xffffff,.6);dl.position.set(-4,10,7);scene.add(dl);
-  reflG=new T.Group();reflG.scale.y=-1;scene.add(reflG);
+  reflG=new T.Group();reflG.scale.y=-1;scene.add(reflG);/* Low graphics: no card reflections in the table (half the cards to draw) */reflG.visible=!LOW;
   buildTable();buildPile();
   addEventListener('resize',resize);resize();
   cv.onpointermove=e=>{if(wheelO||sevenO){const h=pick3d(e);(wheelO||sevenO).hover=h;cv.style.cursor=h?'pointer':'default';return}const m=pick(e);hov=m&&m.userData.key||null;cv.style.cursor=m?'pointer':'default'};
