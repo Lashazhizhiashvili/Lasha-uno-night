@@ -866,7 +866,7 @@ function renderTable(){
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{socket.emit('swap',{target:b.dataset.t});pendingSeven=null});
   placeSeven();syncPickers();
   const jp=document.getElementById('jump');if(jp)jp.onclick=()=>{const c=g.hand.find(x=>canPlay(g,x));if(c)playFlow(c)};
-  init3d();sync(g);
+  init3d();if(tableReady)sync(g);
   if(g.pending&&myTurn){const v=PILE.clone().project(cam);app.insertAdjacentHTML('beforeend',`<div class="pend" style="left:${(v.x+1)/2*100}%;top:${(1-v.y)/2*100}%">Tap the pile: draw ${g.pending}</div>`)}
   if(myTurn&&g.drawnId!==null)toast('Play it, or tap the pile to pass');
 }
@@ -1664,6 +1664,8 @@ function init3d(){
     const c=g.hand.find(x=>x.id===m.userData.cid);if(!c||!canPlay(g,c))return;
     playFlow(c);
   };
+  /* build the shaders now, then let the first frames draw (uploading the big table pictures) before the deal starts */
+  ren.compile(scene,cam);
   requestAnimationFrame(loop);
 }
 function resize(){
@@ -1671,7 +1673,7 @@ function resize(){
   AX=1;ZS=1;tblG.scale.set(AX,1,.78*ZS);
   const W=(R+1.6)*.86,Hh=7.8*ZS,d=Math.max(W/(.2867*a),Hh/.2867);
   cam.base=new T.Vector3(0,-.5+.72*d,2.2+.69*d);cam.position.copy(cam.base);cam.lookAt(0,-.5,2.2);cam.updateProjectionMatrix();
-  if(state&&state.game)sync(state.game,true);
+  if(state&&state.game&&tableReady)sync(state.game,true);
 }
 function pick(e){
   const r=cv.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
@@ -1707,11 +1709,16 @@ const place=(o,x,y,z,rx,ry,rz,s)=>{o.pos.set(x,y,z);o.q.setFromEuler(new T.Euler
 const DI=115;
 /* drawn cards fly in one at a time, a bit slower than the opening deal */
 const DRAWSTEP=230,DRAWWAIT=1200;let drawWait=0;
-function sync(g,quiet){
+/* the deal and its shuffle sound wait until the table is really on screen; anything slow inside the deal itself
+   (drawing the card pictures) pushes the whole deal later, so the sound and the cards stay together */
+let tableReady=false,readyFrames=0;
+function sync(g,quiet){const was=dealt,t0=performance.now();sync0(g,quiet);
+  if(!was&&dealt){const lag=performance.now()-t0;if(lag>8){cards.forEach(o=>{if(o.fly&&o.fly.t0>=t0)o.fly.t0+=lag});dealUntil+=lag}beep('shuffle')}}
+function sync0(g,quiet){
   const now=performance.now(),my=state.youId,np=g.players.length;spawnN=0;
   const fresh=!quiet&&g.drawCount===108-np*7-1&&g.players.every(p=>p.count===7);
   let dealing=false;
-  if(fresh&&!dealt){dealt=true;dealing=true;beep('shuffle');cards.forEach(drop);cards.clear();discards=[];dealUntil=now+350+np*7*DI+900}
+  if(fresh&&!dealt){dealt=true;dealing=true;cards.forEach(drop);cards.clear();discards=[];dealUntil=now+350+np*7*DI+900}
   if(!fresh&&!quiet)dealt=false;
   /* deal order: one card to each player in turn, seven rounds */
   const wt=(round,pi)=>dealing?now+350+(round*np+pi)*DI:null;
@@ -1857,6 +1864,7 @@ function loop(t){
   tick3d(t);tickTravel(t);
   adapt(dt);
   ren.render(scene,cam);
+  if(!tableReady&&++readyFrames>=3){tableReady=true;if(state&&state.game)renderTable()}
 }
 render();
 </script>
