@@ -118,6 +118,21 @@ io.on('connection', (socket) => {
   socket.on('say-uno', act((g, pid) => G.sayUno(g, pid)));
   socket.on('catch-uno', act((g, pid, { targetId }) => G.catchUno(g, pid, targetId)));
 
+  // Leaving on purpose (the Leave button): unlike a dropped connection, the seat is given up for good.
+  socket.on('leave', guard(() => {
+    const room = roomOf();
+    socket.data.code = null;
+    socket.emit('left');
+    if (!room) return;
+    socket.leave(room.code);
+    const pid = socket.data.pid;
+    room.players = room.players.filter((p) => p.id !== pid);
+    if (room.game) G.removePlayer(room.game, pid);
+    if (room.hostId === pid && room.players[0]) room.hostId = room.players[0].id;
+    if (!room.players.some((p) => p.connected)) rooms.delete(room.code);
+    else broadcast(room);
+  }));
+
   // Emoji / quick-chat: only an index into the client's fixed list, so nobody can send arbitrary text.
   socket.on('react', ({ i } = {}) => {
     const room = roomOf();

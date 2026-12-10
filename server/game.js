@@ -356,3 +356,36 @@ export function viewFor(game, playerId) {
     lastSwap: game.lastSwap,
   };
 }
+
+// A player leaves in the middle of a game: their cards go back under the draw pile and play goes on without them.
+// A colour or swap they still had to pick is settled for them first. With one player left, that player wins.
+export function removePlayer(game, playerId, rng = Math.random) {
+  const idx = game.players.findIndex((x) => x.id === playerId);
+  if (idx < 0) return game;
+  const p = game.players[idx];
+  if (game.status === 'playing') {
+    if (game.awaitColor === playerId) {
+      game.color = COLORS[Math.floor(rng() * COLORS.length)];
+      game.awaitColor = null;
+      applyEffect(game, p, topCard(game), null, rng);
+    } else if (game.awaitSwap === playerId) {
+      game.awaitSwap = null;
+      advance(game, 1);
+    }
+  }
+  const wasCurrent = game.current === idx;
+  game.drawPile.unshift(...p.hand);
+  p.hand = [];
+  game.players.splice(idx, 1);
+  if (game.unoVulnerable === playerId) game.unoVulnerable = null;
+  const n = game.players.length;
+  if (wasCurrent) {
+    game.current = game.direction === 1 ? idx % n : (idx - 1 + n) % n;
+    game.drawnId = null;
+  } else if (idx < game.current) game.current -= 1;
+  if (game.status === 'playing' && n === 1) {
+    game.status = 'finished';
+    game.winner = game.players[0].id;
+  }
+  return game;
+}

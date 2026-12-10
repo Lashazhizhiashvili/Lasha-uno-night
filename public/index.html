@@ -19,6 +19,8 @@ body{color:#fff;font:16px/1.4 'Trebuchet MS','Segoe UI',system-ui,sans-serif;tra
 .bg::before{content:'';position:absolute;inset:-20%;background:radial-gradient(ellipse 42% 38% at 80% 16%,rgba(255,140,30,.6),transparent 70%),radial-gradient(ellipse 55% 34% at 50% 36%,rgba(255,110,30,.32),transparent 70%);animation:glowshift 28s ease-in-out infinite alternate}
 .bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 78% 72% at 50% 45%,transparent 52%,rgba(45,0,3,.62) 100%)}
 @keyframes glowshift{to{translate:-4% 3%;opacity:.78}}
+/* phones: no full-screen blur (it is recomputed every frame), no per-particle blur, no moving backdrop glow */
+.low .focus{display:none!important}.low .bg b,.low .bg i{filter:none!important}.low .bg::before{animation:none}.low .panel{backdrop-filter:none;background:rgba(20,6,6,.86)}
 .bg b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fffbe6 0 22%,var(--c) 52%);box-shadow:0 0 var(--g) calc(var(--g)/4) var(--c);filter:blur(var(--b));opacity:var(--o);
   animation:drift var(--d) ease-in-out var(--l) infinite alternate,twinkle var(--t) ease-in-out var(--l) infinite alternate}
 @keyframes drift{to{translate:var(--dx) var(--dy)}}
@@ -113,7 +115,27 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
 .drum .q.br{right:0;bottom:0;border-bottom-right-radius:100%;--hx:20%;--hy:20%}.drum .q.bl{left:0;bottom:0;border-bottom-left-radius:100%;--hx:80%;--hy:20%}
 .picks button{width:clamp(90px,28vw,130px);aspect-ratio:1;border-radius:26px;border:5px solid #fff;background:var(--c);cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35);animation:pop .35s both;animation-delay:calc(var(--n)*60ms)}
 #toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);border:2px solid #fff;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:60}
-#mute{position:fixed;top:10px;right:10px;z-index:15;border:0;border-radius:50%;width:40px;height:40px;background:rgba(20,6,6,.7);color:#fff;font-size:1.1rem;cursor:pointer}
+.phone .card{border-width:calc(var(--cw)*.03)}
+/* settings button: a big, glowing pill in the menu so music can be changed or turned off fast; a small round button during a game */
+#mute{position:fixed;top:12px;right:12px;z-index:15;display:flex;align-items:center;gap:8px;border:3px solid #ffd24a;border-radius:999px;padding:10px 24px 10px 14px;background:rgba(20,6,6,.88);color:#fff;font:400 1.6rem var(--disp);cursor:pointer;box-shadow:0 0 18px rgba(255,210,74,.55);animation:setglow 2.4s ease-in-out infinite}
+#mute b{font-size:2.2rem;line-height:1}
+@keyframes setglow{50%{box-shadow:0 0 30px 6px rgba(255,210,74,.8)}}
+.tbl #mute{padding:0;width:46px;height:46px;justify-content:center;border-width:2px;animation:none;box-shadow:0 0 10px rgba(255,210,74,.4)}.tbl #mute span{display:none}.tbl #mute b{font-size:1.4rem}
+#leave{display:none;position:fixed;top:12px;right:68px;z-index:15;height:46px;padding:0 16px;border:2px solid #ffd24a;border-radius:999px;background:rgba(20,6,6,.88);color:#fff;font:400 1.1rem var(--disp);cursor:pointer;box-shadow:0 0 10px rgba(255,210,74,.4)}.tbl #leave{display:block}
+#leavep{position:fixed;inset:0;z-index:85;display:none;place-items:center;background:rgba(0,0,0,.6);padding:12px}#leavep.on{display:grid}
+#leavep .box{background:#1c0908;border:3px solid #ffd24a;border-radius:20px;padding:22px 24px;width:min(100%,360px);text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6)}#leavep h2{font:400 1.6rem var(--disp);margin:0 0 6px}#leavep p{margin:0 0 18px;color:#ffd9c9}#leavep .row{display:flex;gap:12px;justify-content:center}#leavep .btn{flex:1}
+#setp{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(0,0,0,.55);padding:12px}#setp.on{display:grid}
+#setp .box{background:#1c0908;border:3px solid #ffd24a;border-radius:20px;padding:18px 20px;width:min(100%,440px);max-height:calc(100dvh - 24px);overflow:auto;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#setp h2{font:400 1.7rem var(--disp);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+#setp h3{font:400 1.05rem var(--disp);color:#ffd24a;margin:14px 0 6px}
+#setp .x{background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+#setp .seg{display:flex;gap:6px}#setp .seg button{flex:1;padding:9px 4px;border-radius:12px;border:2px solid #8a3a2e;background:#2b0f0c;color:#fff;font:400 1rem var(--disp);cursor:pointer}#setp .seg button.sel{background:#ffd24a;color:#1d1230;border-color:#ffd24a}
+#setp .vol{display:flex;align-items:center;gap:10px}#setp .vol input{flex:1;accent-color:#ffd24a;padding:0;border:0;background:none}#setp .vol output{width:38px;text-align:right;font-weight:700}
+#setp .cat{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#ffb4a0;margin:10px 0 4px}
+#setp .trk{display:block;width:100%;text-align:left;padding:8px 12px;margin:3px 0;border-radius:10px;border:2px solid transparent;background:#2b0f0c;color:#fff;font:inherit;font-size:.95rem;cursor:pointer}
+#setp .trk small{color:#d9a99c}#setp .trk.sel{border-color:#ffd24a;background:#3d1610}#setp .trk.sel::before{content:'♪ ';color:#ffd24a}#setp .trk.miss{opacity:.45}
+#setp .box{scrollbar-width:thin;scrollbar-color:#ffd24a #2b0f0c}#setp .box::-webkit-scrollbar{width:10px}#setp .box::-webkit-scrollbar-track{background:#2b0f0c;border-radius:10px;margin:14px 0}#setp .box::-webkit-scrollbar-thumb{background:#ffd24a;border-radius:10px;border:2px solid #2b0f0c}#setp .box::-webkit-scrollbar-thumb:hover{background:#ffe27a}
+#setp .note{font-size:.8rem;color:#d9a99c;margin-top:6px}
 @keyframes pop{from{opacity:0;scale:.3;rotate:-12deg}60%{scale:1.1}}
 @keyframes wiggle{0%,30%,100%{rotate:0deg}10%{rotate:-4deg}20%{rotate:4deg}}
 @keyframes call{0%{scale:.3;opacity:0;rotate:-8deg}18%{scale:1.15;opacity:1;rotate:3deg}30%{scale:1;rotate:0deg}80%{opacity:1}100%{scale:1.05;opacity:0}}
@@ -161,7 +183,7 @@ body.tbl .actions{margin-top:auto}
 
 .hud .cnt{background:#fff;border:2px solid #cfcfcf;border-radius:6px;box-shadow:4px 4px 0 -1px #fff,5px 5px 0 0 #b3b3b3;color:#1d1230}
 .hud.on .frame::before{content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;width:240%;aspect-ratio:1;z-index:-1;background:repeating-conic-gradient(rgba(255,226,110,.95) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:spin 7s linear infinite}
-#mute{font-size:1.4rem}
+
 @keyframes turn{0%,25%{rotate:0deg}65%,100%{rotate:-90deg}}
 @media (max-height:520px){.hud .frame{width:48px;font-size:1.5rem}.hud .name{font-size:.95rem}.status{font-size:1.1rem;padding:5px 16px}.btn{padding:7px 16px;font-size:1rem}}
 /* big icon pop when skip / reverse / +2 / +4 is played: the symbol bursts out of a flash of yellow light, on every player's screen */
@@ -424,7 +446,10 @@ body{background:radial-gradient(ellipse 60% 55% at 8% 6%,#6c0508 0,transparent 7
 <div class="rotbar" id="rotbar"><i>📱</i><span>Best played sideways</span><button id="rotgo">Rotate</button><button class="x" id="rotx" aria-label="Dismiss">✕</button></div>
 <div class="spot l"></div><div class="spot r"></div>
 <main id="app"></main>
-<button id="mute" aria-label="Toggle sound"></button>
+<button id="mute" aria-label="Settings"><b>⚙</b><span>Settings</span></button>
+<div id="setp" role="dialog" aria-label="Settings"></div>
+<button id="leave" aria-label="Leave the game">🚪 Leave</button>
+<div id="leavep" role="alertdialog" aria-label="Leave the game?"><div class="box"><h2>Leave the game?</h2><p>Are you sure you want to leave? You can't come back to this match.</p><div class="row"><button class="btn alt" id="leaveNo">No</button><button class="btn" id="leaveYes">Yes</button></div></div></div>
 <div id="toast" role="status"></div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -447,6 +472,11 @@ const app=document.getElementById('app');
 const LAND=540,FXAT=650,WHEEL4=FXAT+2000;let colorSent=false,pickedAt=0;let stagedWild=null,stagedAt=0,topAt=0;
 let state=null,pendingWild=null,pendingSeven=null,myRect=null,seen=new Set();
 /* embers: reds on the dark left, golds on the bright right, thickest in the upper middle; a few big blurred ones feel close to the camera */
+/* phones and tablets get a lighter version: lower 3D resolution, smaller table textures, no full-screen blur, fewer floating bits */
+/* PHONE: a touch screen or a small one. Graphics: 'auto' = light on phones, full on computers; 'low' / 'high' force one */
+const PHONE=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<=600,GFX=store.get('gfx')||'auto';
+let GFX2=GFX,LOW=GFX==='low'||(GFX==='auto'&&PHONE);document.documentElement.classList.toggle('low',LOW);document.documentElement.classList.toggle('phone',PHONE);
+const few=n=>LOW?Math.round(n*.35):n;
 const embers=(n,frags,dim,away)=>{const R=Math.random,rn=(a,b)=>a+R()*(b-a);let h='';
   /* away==='corner': only right out in the four corners */
   const corner=()=>{const cx=R()<.5,cy=R()<.5;return [cx?rn(-3,20):rn(78,99),cy?rn(-3,22):rn(74,99)]};
@@ -458,16 +488,18 @@ const embers=(n,frags,dim,away)=>{const R=Math.random,rn=(a,b)=>a+R()*(b-a);let 
     const w=rn(14,70),thin=R()<.3,p=`polygon(${rn(0,25)}% 0,100% ${rn(0,30)}%,${rn(75,100)}% 100%,0 ${rn(70,100)}%)`;
     h+=`<i style="--x:${fx}%;--y:${fy}%;--w:${w}px;--h:${thin?w*.28:w*rn(.6,1.1)}px;--c:rgb(217,21,11);--p:${p};--b:${w>50?2.5:0}px;--o:${rn(.25,.55)};--r0:${rn(0,360)}deg;--r1:${rn(0,360)}deg;--d:${rn(30,60)}s;--l:-${rn(0,40)}s;--dx:${rn(-60,60)}px;--dy:${rn(-60,60)}px"></i>`}
   return h};
-document.getElementById('bg').innerHTML=embers(0,45,1,true);/* floating cards only, round the outside of the table */
+function paintBg(){document.getElementById('bg').innerHTML=embers(0,few(45),1,true);/* floating cards only, round the outside of the table */
 /* glow balls: soft crimson-orange orbs out in the corners */
 const orbs=n=>{const R=Math.random,rn=(a,b)=>a+R()*(b-a);let h='';for(let i=0;i<n;i++){const cx=R()<.5,cy=R()<.5,x=cx?rn(0,20):rn(80,100),y=cy?rn(0,24):rn(74,100),sz=rn(9,22),c=['#ff3a1a','#ff5a2a','#ff7a3a','#e11209'][i%4];
   h+=`<b style="--x:${x}%;--y:${y}%;--s:${sz}px;--c:${c};--g:${sz*1.8}px;--b:${rn(1,2.5)}px;--o:${rn(.45,.8)};--d:${rn(16,32)}s;--t:${rn(2.5,6)}s;--l:-${rn(0,30)}s;--dx:${rn(-40,40)}px;--dy:${rn(-40,30)}px"></b>`}return h};
 /* extra floating cards in the corners, in front of the blur so they stay visible */
-document.getElementById('fg').innerHTML=embers(16,0,1,true)+orbs(18)+embers(0,26,1,'corner');/* a few shining dots out in the corners, in front of the blur so they stay crisp */
+document.getElementById('fg').innerHTML=embers(few(16),0,1,true)+orbs(few(18))+embers(0,few(26),1,'corner')}paintBg();/* a few shining dots out in the corners, in front of the blur so they stay crisp */
 
-let muted=store.get('mute')==='1',ac;
+/* volumes 0..1, kept between visits; card sounds off when their slider is at 0 */
+const num=(k,d)=>{const v=parseFloat(store.get(k));return isNaN(v)?d:Math.max(0,Math.min(1,v))};
+let sfxVol=num('sfxVol',store.get('mute')==='1'?0:1),musVol=num('musVol',.4),muted=sfxVol===0,ac;
 let AC,NB;
-function actx(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b;const m=AC.createDynamicsCompressor();m.connect(AC.destination);AC.out=m}if(AC.state==='suspended')AC.resume();return AC}
+function actx(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b;const m=AC.createDynamicsCompressor(),v=AC.createGain();v.gain.value=sfxVol;m.connect(v);v.connect(AC.destination);AC.out=m;AC.vol=v}if(AC.state==='suspended')AC.resume();return AC}
 function noise(t,dur,type,f0,f1,q,vol){const a=AC.createBufferSource();a.buffer=NB;a.playbackRate.value=.85+Math.random()*.3;const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);a.connect(f);f.connect(g);g.connect(AC.out);a.start(t,Math.random()*.4);a.stop(t+dur+.05)}
 function thump(t,f0,f1,dur,vol){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.out);o.start(t);o.stop(t+dur+.02)}
 /* real recorded card sounds (Kenney Casino Audio, CC0) in /sfx; until a sound has loaded, the old synth one plays instead */
@@ -492,9 +524,66 @@ const PLAY='slap',DRAW='flick',TURN='',BOOM='smash',WIN='riffle',UNOS='knock';
 addEventListener('pointerdown',()=>{try{actx();loadRec()}catch{}},{once:true});addEventListener('keydown',()=>{try{actx();loadRec()}catch{}},{once:true});
 function beep(k){if(muted||!k)return;try{SND[k]()}catch{}}
 addEventListener('pointerdown',()=>{try{actx()}catch{}});
-const muteBtn=document.getElementById('mute');
-const paintMute=()=>{muteBtn.textContent=muted?'🔇':'⚙'};paintMute();
-muteBtn.onclick=()=>{muted=!muted;store.set('mute',muted?'1':'0');paintMute()};
+/* background music: files in /music (see music/README.txt). Plays in the menu and in games, from the first tap (browsers block sound before that) */
+const SONGS=[
+  {cat:'Chill',id:'erf',t:'E.R.F.',a:'Bensound'},
+  {cat:'Chill',id:'flight',t:'Flight',a:'Hans Zimmer'},
+  {cat:'Game Night',id:'shuffle-up',t:"Shuffle Up",a:''},
+  {cat:'Game Night',id:'whats-next',t:"What's Next",a:''},
+  {cat:'Game Night',id:'lets-play',t:"Let's Play",a:''},
+  {cat:'Game Night',id:'celebration',t:"Celebration",a:''},
+  {cat:'Game Night',id:'hanging-out',t:"Hanging Out",a:''},
+  {cat:'Game Night',id:'wonderful',t:"Wonderful",a:''},
+  {cat:'Phonk',id:'revenge-super-slowed',t:'Revenge (super slowed)',a:''},
+  {cat:'Phonk',id:'montagem-supersonic',f:'phonk-mix',s:0,e:88,t:'MONTAGEM SUPERSONIC',a:'KHAOS, Jmilton'},
+  {cat:'Phonk',id:'no-batidao',f:'phonk-mix',s:88,e:178,t:'NO BATIDÃO',a:'ZXKAI, Slxughter'},
+  {cat:'Phonk',id:'montagem-rugada',f:'phonk-mix',s:178,e:268,t:'MONTAGEM RUGADA',a:'Cape, JXNDRO, Sayfalse'},
+  {cat:'Phonk',id:'dia-delicia',f:'phonk-mix',s:268,e:344,t:'DIA DELICIA',a:'Nakama, ΣP, Patrick Barbosa Staff Dos Santos'},
+  {cat:'Phonk',id:'montagem-coma',f:'phonk-mix',s:344,e:418,t:'MONTAGEM COMA',a:'ANDROMEDA, Elysian'},
+  {cat:'Phonk',id:'vai-vai-trair',f:'phonk-mix',s:418,e:508,t:'VAI VAI TRAIR',a:'DJ Asul'},
+  {cat:'Phonk',id:'montagem-xonada',f:'phonk-mix',s:508,e:582,t:'MONTAGEM XONADA',a:'MXZI, Dj Samir, DJ Javi26'},
+  {cat:'Phonk',id:'lua-na-praca',f:'phonk-mix',s:582,e:670,t:'LUA NA PRACA',a:'DJ Samir, DJ ZareK, DJ DUDA, LUNxdiE'},
+  {cat:'Phonk',id:'passo-bem-solto-slowed',f:'phonk-mix',s:670,e:786,t:'PASSO BEM SOLTO (slowed)',a:'ATLXS'},
+  {cat:'Phonk',id:'acelerada',f:'phonk-mix',s:786,t:'ACELERADA',a:'Sma$her, MXZI'}];
+let song=store.get('song')||'revenge-super-slowed',musOn=store.get('musOn')!=='0';const missing=new Set();
+/* a song is either its own file, or a part of one long file (f) from s to e seconds: the phonk mix is one video with chapters */
+const cur=()=>SONGS.find(x=>x.id===song)||SONGS[0],fileOf=x=>x.f||x.id;
+const bgm=new Audio();bgm.preload='none';bgm.volume=musVol;
+bgm.onerror=()=>{missing.add(fileOf(cur()));paintSet();if(setp.classList.contains('on'))toast('That song isn\'t on the site yet')};
+function playMusic(restart){const x=cur();if(!musOn||musVol===0||missing.has(fileOf(x))){bgm.pause();return}
+  const src='music/'+fileOf(x)+'.mp3';bgm.loop=!x.f;
+  if(!bgm.src.endsWith(src)){bgm.src=src;restart=true}
+  const go=()=>{if(restart||(x.f&&(bgm.currentTime<x.s||(x.e&&bgm.currentTime>=x.e))))bgm.currentTime=x.s||0};
+  bgm.readyState>=1?go():bgm.addEventListener('loadedmetadata',go,{once:true});bgm.volume=musVol;bgm.play().catch(()=>{})}
+/* a chapter song loops back to its own start instead of running into the next song */
+bgm.ontimeupdate=()=>{const x=cur();if(x.f&&x.e&&bgm.currentTime>=x.e)bgm.currentTime=x.s};
+bgm.onended=()=>{const x=cur();bgm.currentTime=x.s||0;bgm.play().catch(()=>{})};
+/* first tap anywhere starts the music */
+addEventListener('pointerdown',()=>playMusic(),{once:true});addEventListener('keydown',()=>playMusic(),{once:true});
+/* pause when the tab is hidden (phones keep playing otherwise) */
+document.addEventListener('visibilitychange',()=>{document.hidden?bgm.pause():playMusic()});
+const muteBtn=document.getElementById('mute'),setp=document.getElementById('setp');
+function paintSet(){const pct=v=>Math.round(v*100);let cat='';
+  setp.innerHTML=`<div class="box"><h2>Settings<button class="x" data-x aria-label="Close">✕</button></h2>
+  <h3>Graphics</h3><div class="seg">${[['auto','Auto'],['low','Low'],['high','High']].map(([k,n])=>`<button data-gfx="${k}" class="${GFX2===k?'sel':''}">${n}</button>`).join('')}</div>
+  <div class="note">Auto picks Low on phones and High on computers. During a game, changing it reloads the table (you keep your seat).</div>
+  <h3>Music volume</h3><div class="vol"><span>🎵</span><input type="range" min="0" max="100" value="${pct(musOn?musVol:0)}" data-vol="mus" aria-label="Music volume"><output>${pct(musOn?musVol:0)}</output></div>
+  <h3>Card sounds volume</h3><div class="vol"><span>🃏</span><input type="range" min="0" max="100" value="${pct(sfxVol)}" data-vol="sfx" aria-label="Card sounds volume"><output>${pct(sfxVol)}</output></div>
+  <h3>Background music</h3><div class="seg"><button data-mon="1" class="${musOn?'sel':''}">On</button><button data-mon="0" class="${musOn?'':'sel'}">Off</button></div>
+  ${SONGS.filter(x=>!missing.has(fileOf(x))).map(x=>{const h=x.cat!==cat?`<div class="cat">${cat=x.cat}</div>`:'';return h+`<button class="trk${x.id===song?' sel':''}${missing.has(fileOf(x))?' miss':''}" data-song="${x.id}">${x.t}${x.a?` <small>· ${x.a}</small>`:''}</button>`}).join('')}</div>`;
+  muteBtn.querySelector('b').textContent=musOn&&musVol>0?'⚙':'🔇'}
+setp.onclick=e=>{const b=e.target.closest('button');if(e.target===setp||(b&&b.dataset.x!=null)){setp.classList.remove('on');return}if(!b)return;
+  if(b.dataset.gfx){const k=b.dataset.gfx;if(k===GFX2)return;store.set('gfx',k);GFX2=k;
+    /* before the 3D table exists the change applies at once; once it is built, a reload rebuilds it (your seat is kept) */
+    if(ren){location.reload();return}LOW=k==='low'||(k==='auto'&&PHONE);document.documentElement.classList.toggle('low',LOW);pr0();paintBg();paintSet();return}
+  if(b.dataset.mon){musOn=b.dataset.mon==='1';store.set('musOn',musOn?'1':'0');if(musOn&&musVol===0){musVol=.4;store.set('musVol',musVol)}playMusic();paintSet();return}
+  if(b.dataset.song){song=b.dataset.song;store.set('song',song);missing.delete(fileOf(cur()));musOn=true;store.set('musOn','1');if(musVol===0){musVol=.4;store.set('musVol',musVol)}playMusic(true);paintSet()}};
+setp.oninput=e=>{const i=e.target;if(!i.dataset.vol)return;const v=i.value/100;i.nextElementSibling.textContent=i.value;
+  if(i.dataset.vol==='mus'){musVol=v;store.set('musVol',v);if(v>0&&!musOn){musOn=true;store.set('musOn','1')}playMusic();muteBtn.querySelector('b').textContent=musOn&&musVol>0?'⚙':'🔇'}
+  else{sfxVol=v;muted=v===0;store.set('sfxVol',v);if(AC&&AC.vol)AC.vol.gain.value=v}};
+setp.onchange=e=>{if(e.target.dataset.vol==='sfx'&&sfxVol>0)beep('slap')};
+muteBtn.onclick=()=>{paintSet();setp.classList.add('on')};paintSet();
+
 
 const socket=io();
 const me=()=>({pid,name:store.get('name'),avatar:store.get('avatar')==null?'dog':store.get('avatar')});
@@ -554,6 +643,11 @@ addEventListener('pointerdown',()=>{
   if(document.fullscreenElement||!el.requestFullscreen||!matchMedia('(pointer:coarse) and (orientation:landscape)').matches)return;
   el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
 },true);
+/* Leave: asks first; Yes gives up the seat and goes back to the menu */
+{const lp=document.getElementById('leavep');document.getElementById('leave').onclick=()=>lp.classList.add('on');
+  document.getElementById('leaveNo').onclick=()=>lp.classList.remove('on');lp.onclick=e=>{if(e.target===lp)lp.classList.remove('on')};
+  document.getElementById('leaveYes').onclick=()=>{lp.classList.remove('on');socket.emit('leave')}}
+socket.on('left',()=>{tabStore.set('room',null);state=null;history.replaceState(null,'',location.pathname);render()});
 socket.on('room-missing',()=>{tabStore.set('room',null);state=null;render()});
 socket.on('error-msg',toast);
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.id);toast.id=setTimeout(()=>t.style.display='none',2600)}
@@ -881,7 +975,7 @@ const BODYC={red:'#ff2128',yellow:'#e8cb14',green:'#5ab64b',blue:'#197ebe',wild:
 const QUADC=['#ff2128','#197ebe','#e8cb14','#5ab64b'];
 function drawCard(g,c){
   /* card backs: the black body reaches further out to the left and right, so the white border on the sides is thinner (the oval widens with it) */
-  const W=TW,H=TH,P=Math.PI,B=W*.073,BX=c?B:W*.05,bw=W-2*BX,bh=H-2*B,cx=W/2,cy=H/2,IR=bw*(c?.07:.11);
+  const W=TW,H=TH,P=Math.PI,B=W*(PHONE?.045:.073),BX=c?B:W*(PHONE?.032:.05),bw=W-2*BX,bh=H-2*B,cx=W/2,cy=H/2,IR=bw*(c?.07:.11);
   /* c.icon: just the centre symbol on a round badge of the card's colour, for the big pop when an action card is played */
   const ico=!!(c&&c.icon);
   g.clearRect(0,0,W,H);if(!ico){g.fillStyle='#ffffff';g.fillRect(0,0,W,H)}
@@ -1050,6 +1144,8 @@ function label(name,cnt,uno,turn,av){
 /* low-poly arena: faceted top lit from a glowing centre, a dark-red border inside a thin bright-red outline, a visible side wall,
    a soft red halo around it, and overlays that pulse and shimmer */
 function buildArena(){
+  /* on phones every table texture is shrunk to half size before it goes to the GPU */
+  const mkA=c=>{if(!LOW||c.width<1024)return mk(c);const h=document.createElement('canvas');h.width=c.width/2;h.height=c.height/2;h.getContext('2d').drawImage(c,0,0,h.width,h.height);return mk(h)};
   const PAL=[[0,'#fff24d'],[.24,'#ffe23a'],[.42,'#fbb829'],[.58,'#f58b18'],[.72,'#e0401a'],[.84,'#e8183c'],[1,'#c40f32']].map(([o,h])=>[o,new T.Color(h)]);
   const pal=r=>{r=Math.min(1,Math.max(0,r));for(let i=1;i<PAL.length;i++)if(r<=PAL[i][0]){const a=PAL[i-1],b=PAL[i];return a[1].clone().lerp(b[1],(r-a[0])/(b[0]-a[0]))}return PAL[PAL.length-1][1].clone()};
   /* the bright middle: lighter shades of the crimson rgb(225,18,9), palest at the very centre */
@@ -1097,32 +1193,32 @@ function buildArena(){
   const rg=g.createRadialGradient(C,C,C*.72,C,C,C*.955);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=rg;g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';
   g.restore();
   /* fine noise so the gradients don't band */
-  {const id=g.getImageData(0,0,S,S),d=id.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const n=(Math.random()-.5)*6;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)}
+  if(!LOW){const id=g.getImageData(0,0,S,S),d=id.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const n=(Math.random()-.5)*6;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)}
   const G=new T.Group();G.position.set(DISC.x,0,DISC.z);scene.add(G);
   const flat=(map,y,ro,blend,sc)=>{const m=new T.Mesh(new T.CircleGeometry(1,128),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,blending:blend||T.NormalBlending}));
     m.rotation.x=-Math.PI/2;m.position.y=y;m.scale.set(PRX*(sc||1),PRZ*(sc||1),1);m.renderOrder=ro;G.add(m);return m};
   /* see-through, so the table feels like light rather than a solid slab */
-  const topM=flat(mk(c),0,-1);topM.material.opacity=.94;
+  const topM=flat(mkA(c),0,-1);topM.material.opacity=.94;
   /* inner outline: everything outside it fades out toward the outer line */
   {const ic=cv(),ix=ic.getContext('2d');ix.shadowColor=ta(TP[3],.6);ix.shadowBlur=36;ix.strokeStyle=ta(TP[3],.3);ix.lineWidth=12;disc(ix,.72);ix.stroke();
-    ix.shadowBlur=14;ix.strokeStyle=ta(TP[2],.2);ix.lineWidth=3;disc(ix,.72);ix.stroke();flat(mk(ic),.005,-.45)}/* non-solid: only a soft glow, no hard core */
+    ix.shadowBlur=14;ix.strokeStyle=ta(TP[2],.2);ix.lineWidth=3;disc(ix,.72);ix.stroke();flat(mkA(ic),.005,-.45)}/* non-solid: only a soft glow, no hard core */
   /* the fading part goes darker as it fades: deep red shade from the inner outline outward, melting into the background at the very edge */
   {const dc=cv(),dx=dc.getContext('2d'),dg=dx.createRadialGradient(C,C,C*.72,C,C,C);dg.addColorStop(0,ta(TP[7],0));dg.addColorStop(.45,ta(TP[7],.5));dg.addColorStop(.8,ta(TP[8],.75));dg.addColorStop(1,ta(TP[8],0));
-    dx.fillStyle=dg;dx.fillRect(0,0,S,S);flat(mk(dc),.0045,-.47)}
+    dx.fillStyle=dg;dx.fillRect(0,0,S,S);flat(mkA(dc),.0045,-.47)}
   /* outer line: faded, a soft red-orange glow with no solid core */
   {const lc=cv(),lg=lc.getContext('2d');lg.shadowColor=ta(TP[4],.6);lg.shadowBlur=40;lg.strokeStyle=ta(TP[4],.28);lg.lineWidth=14;disc(lg,.955);lg.stroke();
-    lg.shadowBlur=16;lg.strokeStyle=ta(TP[3],.22);lg.lineWidth=4;disc(lg,.955);lg.stroke();flat(mk(lc),.004,-.5)}
+    lg.shadowBlur=16;lg.strokeStyle=ta(TP[3],.22);lg.lineWidth=4;disc(lg,.955);lg.stroke();flat(mkA(lc),.004,-.5)}
   /* the triangles sit over everything, so they cover the whole table */
-  flat(mk(tc),.007,-.35);
+  flat(mkA(tc),.007,-.35);
   /* sunlight shining down on the table: light added on top, so the middle really glows */
-  {const uc=document.createElement('canvas');uc.width=uc.height=512;const ug=uc.getContext('2d'),ur=ug.createRadialGradient(256,230,0,256,230,256);ur.addColorStop(0,'rgba(255,50,25,.16)');ur.addColorStop(.3,'rgba(255,50,25,.08)');ur.addColorStop(.65,'rgba(255,50,25,.03)');ur.addColorStop(1,'rgba(255,105,75,0)');ug.fillStyle=ur;ug.fillRect(0,0,512,512);var sunM=flat(mk(uc),.009,-.3,T.AdditiveBlending,1.05)}
+  {const uc=document.createElement('canvas');uc.width=uc.height=512;const ug=uc.getContext('2d'),ur=ug.createRadialGradient(256,230,0,256,230,256);ur.addColorStop(0,'rgba(255,50,25,.16)');ur.addColorStop(.3,'rgba(255,50,25,.08)');ur.addColorStop(.65,'rgba(255,50,25,.03)');ur.addColorStop(1,'rgba(255,105,75,0)');ug.fillStyle=ur;ug.fillRect(0,0,512,512);var sunM=flat(mkA(uc),.009,-.3,T.AdditiveBlending,1.05)}
   /* glowing lines of light lying across the table: soft, faded streaks, brightest in their middle and gone at both ends */
   const beams=(()=>{const lc=cv(),lx=lc.getContext('2d');lx.globalCompositeOperation='lighter';lx.lineCap='round';
     for(let k=0;k<7;k++){const a=Math.random()*Math.PI,o=(Math.random()-.5)*1.1,cx=C+Math.cos(a+Math.PI/2)*o*C,cy=C+Math.sin(a+Math.PI/2)*o*C,len=C*(1.1+Math.random()*.6),x0=cx-Math.cos(a)*len/2,y0=cy-Math.sin(a)*len/2,x1=cx+Math.cos(a)*len/2,y1=cy+Math.sin(a)*len/2;
       const lg=lx.createLinearGradient(x0,y0,x1,y1),al=.18+Math.random()*.2;lg.addColorStop(0,'rgba(255,80,50,0)');lg.addColorStop(.5,`rgba(255,105,75,${al})`);lg.addColorStop(1,'rgba(255,80,50,0)');
       lx.strokeStyle=lg;lx.shadowColor='rgba(255,50,25,.8)';lx.shadowBlur=30;lx.lineWidth=6+Math.random()*10;lx.beginPath();lx.moveTo(x0,y0);lx.lineTo(x1,y1);lx.stroke();lx.lineWidth=2;lx.stroke()}
     {const fo=lx.createRadialGradient(C,C,C*.5,C,C,C*.95);fo.addColorStop(0,'rgba(0,0,0,0)');fo.addColorStop(1,'rgba(0,0,0,1)');lx.globalCompositeOperation='destination-out';lx.fillStyle=fo;lx.fillRect(0,0,S,S)}
-    const bm=flat(mk(lc),.011,-.25,T.AdditiveBlending);bm.visible=false;return bm})();/* removed: no straight light lines on the table */
+    const bm=flat(mkA(lc),.011,-.25,T.AdditiveBlending);bm.visible=false;return bm})();/* removed: no straight light lines on the table */
   /* rings of light round the table: lying flat (parallel to it), a little above and below, always outside its edge so they never cross over it.
      Along each ring the light swells and dies away unevenly, bright in some places, faint or dark in others, like real light */
   const halos=[[-.3,1.1,.6],[.12,1.14,.5],[.38,1.19,.38]].map(([y,sc,al])=>{const Z=1024,hc=document.createElement('canvas');hc.width=hc.height=Z;const hx=hc.getContext('2d'),R0=Z*.47,N=180;
@@ -1134,32 +1230,32 @@ function buildArena(){
     hx.filter='blur(5px)';for(let j=0;j<N;j++){const t=j/N*Math.PI*2,v=lum(t);if(v<.05)continue;hx.strokeStyle=`rgba(255,80,50,${al*v})`;hx.lineWidth=8;hx.beginPath();hx.arc(Z/2,Z/2,R0,t,t+Math.PI*2/N+.02);hx.stroke()}
     /* a thin hot core only where the light is strongest */
     hx.filter='blur(1.5px)';for(let j=0;j<N;j++){const t=j/N*Math.PI*2,v=lum(t);if(v<.35)continue;hx.strokeStyle=`rgba(255,150,120,${al*(v-.35)*1.4})`;hx.lineWidth=2.5;hx.beginPath();hx.arc(Z/2,Z/2,R0,t,t+Math.PI*2/N+.02);hx.stroke()}
-    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mk(hc),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=y;m.scale.set(PRX*sc*1.06,PRZ*sc*1.06,1);m.renderOrder=y<0?-5:-.1;G.add(m);return m});
+    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mkA(hc),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=y;m.scale.set(PRX*sc*1.06,PRZ*sc*1.06,1);m.renderOrder=y<0?-5:-.1;G.add(m);return m});
   /* spotlight on the middle, where the cards land: a bright, warm pool of light that draws the eye to the pile */
-  {const pc=document.createElement('canvas');pc.width=pc.height=512;const px=pc.getContext('2d'),pr=px.createRadialGradient(256,256,0,256,256,256);pr.addColorStop(0,'rgba(255,180,150,1)');pr.addColorStop(.22,'rgba(255,135,105,.85)');pr.addColorStop(.5,'rgba(245,55,28,.32)');pr.addColorStop(.75,'rgba(230,30,12,.1)');pr.addColorStop(1,'rgba(225,18,9,0)');px.fillStyle=pr;px.fillRect(0,0,512,512);flat(mk(pc),.012,-.2,T.AdditiveBlending,.6)}
+  {const pc=document.createElement('canvas');pc.width=pc.height=512;const px=pc.getContext('2d'),pr=px.createRadialGradient(256,256,0,256,256,256);pr.addColorStop(0,'rgba(255,180,150,1)');pr.addColorStop(.22,'rgba(255,135,105,.85)');pr.addColorStop(.5,'rgba(245,55,28,.32)');pr.addColorStop(.75,'rgba(230,30,12,.1)');pr.addColorStop(1,'rgba(225,18,9,0)');px.fillStyle=pr;px.fillRect(0,0,512,512);flat(mkA(pc),.012,-.2,T.AdditiveBlending,.6)}
   /* the whole table radiates that colour: a soft glow spilling out past the edge into the room */
   const radiant=(()=>{const rc=document.createElement('canvas');rc.width=rc.height=512;const rg2=rc.getContext('2d'),rr=rg2.createRadialGradient(256,256,0,256,256,256);rr.addColorStop(0,'rgba(225,18,9,0)');rr.addColorStop(.55,'rgba(225,18,9,.22)');rr.addColorStop(.75,'rgba(200,16,8,.14)');rr.addColorStop(1,'rgba(200,16,8,0)');rg2.fillStyle=rr;rg2.fillRect(0,0,512,512);
-    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mk(rc),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.y=.01;m.scale.set(PRX*1.45,PRZ*1.45,1);m.renderOrder=-.2;G.add(m);return m})();
+    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mkA(rc),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.y=.01;m.scale.set(PRX*1.45,PRZ*1.45,1);m.renderOrder=-.2;G.add(m);return m})();
   /* third circle: a faint red line further in, fading in and out in the loop */
-  const ring3=(()=>{const rc=cv(),rx=rc.getContext('2d');rx.shadowBlur=12;rx.shadowColor='rgba(255,30,10,.9)';rx.strokeStyle='rgb(230,30,15)';rx.lineWidth=4;disc(rx,.62);rx.stroke();const m=flat(mk(rc),.008,-.3);m.visible=false;return m})();/* removed: the line between the arrow ring and the inner table outline */
+  const ring3=(()=>{const rc=cv(),rx=rc.getContext('2d');rx.shadowBlur=12;rx.shadowColor='rgba(255,30,10,.9)';rx.strokeStyle='rgb(230,30,15)';rx.lineWidth=4;disc(rx,.62);rx.stroke();const m=flat(mkA(rc),.008,-.3);m.visible=false;return m})();/* removed: the line between the arrow ring and the inner table outline */
   /* side wall, so the platform has thickness */
   {const wc=document.createElement('canvas');wc.width=4;wc.height=128;const wg=wc.getContext('2d'),lg=wg.createLinearGradient(0,0,0,128);lg.addColorStop(0,'#d42414');lg.addColorStop(.12,'#7a0e08');lg.addColorStop(1,'#2a0303');wg.fillStyle=lg;wg.fillRect(0,0,4,128);
-    const w=new T.Mesh(new T.CylinderGeometry(1,.985,1,128,1,true),new T.MeshBasicMaterial({map:mk(wc),depthWrite:false}));w.scale.set(PRX,PH,PRZ);w.position.y=-PH/2;w.renderOrder=-3;w.visible=false;G.add(w)}/* no side wall: the table has no solid thickness */
+    const w=new T.Mesh(new T.CylinderGeometry(1,.985,1,128,1,true),new T.MeshBasicMaterial({map:mkA(wc),depthWrite:false}));w.scale.set(PRX,PH,PRZ);w.position.y=-PH/2;w.renderOrder=-3;w.visible=false;G.add(w)}/* no side wall: the table has no solid thickness */
   /* red halo that separates it from the background */
   const halo=(()=>{const h=document.createElement('canvas');h.width=h.height=512;const hg=h.getContext('2d'),r=hg.createRadialGradient(256,256,0,256,256,256);
     r.addColorStop(0,'rgba(255,60,20,0)');r.addColorStop(.74,'rgba(255,60,20,0)');r.addColorStop(.8,'rgba(255,70,25,.55)');r.addColorStop(.88,'rgba(200,30,10,.22)');r.addColorStop(1,'rgba(120,10,5,0)');hg.fillStyle=r;hg.fillRect(0,0,512,512);
-    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mk(h),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-PH;m.scale.set(PRX*1.25,PRZ*1.25,1);m.renderOrder=-4;m.visible=false;G.add(m);return m})();/* no halo ring round the edge */
+    const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:mkA(h),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-PH;m.scale.set(PRX*1.25,PRZ*1.25,1);m.renderOrder=-4;m.visible=false;G.add(m);return m})();/* no halo ring round the edge */
   /* glow ring on the rim, pulsed in the loop */
   const rimC=cv(),rgx=rimC.getContext('2d');rgx.shadowColor='rgba(255,90,40,1)';rgx.shadowBlur=40;rgx.strokeStyle='rgba(255,120,60,.9)';rgx.lineWidth=10;disc(rgx,.975);rgx.stroke();rgx.stroke();
-  const rim=flat(mk(rimC),.02,0,T.AdditiveBlending);rim.visible=false;/* no glowing line at the very edge */
+  const rim=flat(mkA(rimC),.02,0,T.AdditiveBlending);rim.visible=false;/* no glowing line at the very edge */
   /* centre light, pulsed in the loop */
   const ccv=document.createElement('canvas');ccv.width=ccv.height=512;const cg=ccv.getContext('2d'),cr=cg.createRadialGradient(256,256,0,256,256,256);cr.addColorStop(0,ta(MP[0],1));cr.addColorStop(.18,ta(MP[0],.92));cr.addColorStop(.38,ta(MP[1],.6));cr.addColorStop(.62,ta(MP[4],.25));cr.addColorStop(1,ta(MP[10],0));cg.fillStyle=cr;cg.fillRect(0,0,512,512);
-  const core=flat(mk(ccv),.03,0,T.NormalBlending,.8);/* normal blending, so it stays the palette's orange instead of adding up to yellow */
+  const core=flat(mkA(ccv),.03,0,T.NormalBlending,.8);/* normal blending, so it stays the palette's orange instead of adding up to yellow */
   /* two sets of facets that brighten in turn: a slow, faint shimmer */
   const shim=[0,1].map(()=>{const sc=cv(),sg=sc.getContext('2d');tri.forEach(t=>{if(Math.random()<.22){sg.fillStyle=ta(MP[Math.floor(Math.random()*4)],.12+Math.random()*.22);path(sg,t);sg.fill()}});
     /* soft fade toward the edge instead of a hard cut-off, so the shimmer never draws a pulsing circle */
     {const fo=sg.createRadialGradient(C,C,0,C,C,C*.8);fo.addColorStop(0,'rgba(0,0,0,1)');fo.addColorStop(.5,'rgba(0,0,0,.6)');fo.addColorStop(1,'rgba(0,0,0,0)');sg.globalCompositeOperation='destination-in';sg.fillStyle=fo;sg.fillRect(0,0,S,S);sg.globalCompositeOperation='source-over'}
-    return flat(mk(sc),.015,0)});
+    const m=flat(mkA(sc),.015,0);m.visible=!LOW;return m});/* phones skip the faint shimmer: two whole-table layers for very little */
   /* big-card shine, like sunlight: light pours in from the upper left, a warm hot spot just off the middle with uneven rays fanning out the other way. Off until a big card is played */
   const boost=(()=>{const Z=1024,bc=document.createElement('canvas');bc.width=bc.height=Z;const bg=bc.getContext('2d'),sx=Z*.3,sy=Z*.28,dir=Math.atan2(Z*.5-sy,Z*.5-sx);
     bg.filter='blur(10px)';bg.globalCompositeOperation='lighter';
@@ -1171,7 +1267,7 @@ function buildArena(){
     bg.save();bg.translate(Z*.44,Z*.43);bg.rotate(dir);bg.scale(1.7,1);const hs=bg.createRadialGradient(0,0,0,0,0,Z*.2);hs.addColorStop(0,'rgba(255,255,215,.95)');hs.addColorStop(.35,'rgba(255,238,120,.6)');hs.addColorStop(1,'rgba(255,200,40,0)');bg.fillStyle=hs;bg.fillRect(-Z,-Z,Z*2,Z*2);bg.restore();
     /* a soft warm wash over the lit side */
     const ws=bg.createRadialGradient(sx,sy,0,sx,sy,Z*.75);ws.addColorStop(0,'rgba(255,230,120,.35)');ws.addColorStop(1,'rgba(255,200,60,0)');bg.fillStyle=ws;bg.fillRect(0,0,Z,Z);
-    const m=flat(mk(bc),.035,0,T.AdditiveBlending,.95);m.material.opacity=0;m.userData.base=m.position.clone();return m})();
+    const m=flat(mkA(bc),.035,0,T.AdditiveBlending,.95);m.material.opacity=0;m.userData.base=m.position.clone();return m})();
   return {topM,rim,core,halo,shim,ring3,boost,radiant,sun:sunM,beams,halos};
 }
 function buildTable(){
@@ -1497,9 +1593,13 @@ function syncPickers(){if(!ren)return;
 let sevenHeld=false;
 function pick3d(e){const list=wheelO?(wheelO.mine?wheelO.slices:[]):sevenO?sevenO.arrows:null;if(!list)return null;
   const r=cv.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,cam);return ray.intersectObjects(list,false)[0]?.object||null}
+/* 3D resolution: sharp on computers; on phones capped at 1.5x, and stepped down towards 1x if the frame rate stays low */
+let PR;const pr0=()=>PR=LOW?Math.min(devicePixelRatio,1.5):Math.max(2,Math.min(devicePixelRatio,2.5));pr0();let fpsN=0,fpsT=0;
+function adapt(dt){if(!LOW||PR<=1)return;fpsN++;fpsT+=dt;if(fpsN<90)return;const avg=fpsT/fpsN;fpsN=fpsT=0;
+  if(avg>1/45){PR=Math.max(1,PR-.25);ren.setPixelRatio(PR);ren.setSize(innerWidth,innerHeight)}}
 function init3d(){
   if(ren)return;
-  ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});ren.setPixelRatio(Math.max(2,Math.min(devicePixelRatio,2.5)));ren.setClearColor(0,0);
+  ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});ren.setPixelRatio(PR);ren.setClearColor(0,0);
   scene=new T.Scene();cam=new T.PerspectiveCamera(32,1,.1,100);
   BACK=new T.MeshBasicMaterial({map:cardTex(null)});
   scene.add(new T.AmbientLight(0xffffff,.62));const dl=new T.DirectionalLight(0xffffff,.6);dl.position.set(-4,10,7);scene.add(dl);
@@ -1710,6 +1810,7 @@ function loop(t){
   cam.lookAt(0,-.5,2.2);cam.rotateZ((Math.random()-.5)*(j*.05+sa*.07));if(!sk)smP=0;
   for(let i=waves.length-1;i>=0;i--){const w=waves[i],a=(performance.now()-w.t0)/550;if(a>=1){scene.remove(w.m);waves.splice(i,1);continue}w.m.scale.setScalar(1+a*5*w.p);w.m.material.opacity=.9*(1-a)}
   tick3d(t);tickTravel(t);
+  adapt(dt);
   ren.render(scene,cam);
 }
 render();

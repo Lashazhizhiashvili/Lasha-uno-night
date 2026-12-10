@@ -243,3 +243,27 @@ test('paced games refuse moves until the last card has finished', () => {
   G.playCard(g, 'p2', 3);
   assert.equal(G.topCard(g).id, 3);
 });
+
+test('a player who leaves mid-game: cards return, turn moves on, last one left wins', () => {
+  const g = G.createGame([{ id: 'p1', name: 'A' }, { id: 'p2', name: 'B' }, { id: 'p3', name: 'C' }], seeded(3));
+  const total = () => g.drawPile.length + g.discard.length + g.players.reduce((s, p) => s + p.hand.length, 0);
+  const before = total();
+  g.current = 1; // p2's turn
+  G.removePlayer(g, 'p2');
+  assert.equal(total(), before);
+  assert.deepEqual(g.players.map((p) => p.id), ['p1', 'p3']);
+  assert.equal(g.players[g.current].id, 'p3');
+  G.removePlayer(g, 'p1');
+  assert.equal(g.status, 'finished');
+  assert.equal(g.winner, 'p3');
+});
+
+test('leaving while a colour is still to be picked settles it', () => {
+  const g = G.createGame([{ id: 'p1', name: 'A' }, { id: 'p2', name: 'B' }, { id: 'p3', name: 'C' }], seeded(4));
+  g.awaitColor = 'p1';
+  g.discard.push({ id: 999, color: 'wild', value: 'wild' });
+  G.removePlayer(g, 'p1');
+  assert.equal(g.awaitColor, null);
+  assert.ok(G.COLORS.includes(g.color));
+  assert.equal(g.status, 'playing');
+});
