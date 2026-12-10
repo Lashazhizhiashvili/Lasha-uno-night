@@ -1,16 +1,68 @@
-# uno-friends
+# Card night
 
-Online card game for friends. Node + Socket.IO server, plain HTML client.
+**A real-time multiplayer card game for friends, played on a 3D table right in the browser.**
 
-    npm install
-    npm start          # http://localhost:3000
-    npm test           # game logic tests
+### ▶ Play it live: **[lasha-uno.onrender.com](https://lasha-uno.onrender.com)**
 
-Play on the same Wi-Fi: open http://<your-computer-ip>:3000 on each device.
-One player creates a room, the others join with the 4-letter code.
+Create a room, send the 4-letter code or invite link to your friends, and play on any device: phone, tablet or computer. No sign-up and no install.
 
-Rules: no stacking, wild draw 4 is always allowed, reverse = skip with 2 players.
-Draw a card; if it is playable you may play it, otherwise your turn passes.
-Say UNO at 2 cards or fewer, or get caught and draw 2.
+> The live site runs on Render's free tier, so the first visit after a quiet spell can take up to a minute while the server wakes up.
 
-Structure: server/game.js (pure rules), server/index.js (rooms + sockets), public/index.html (client).
+---
+
+## Highlights
+
+- **Real-time multiplayer for 2–10 players.** Rooms with short join codes and shareable invite links, built on WebSockets (Socket.IO).
+- **Drop-in reconnection.** Reload the page or lose your connection mid-game and you rejoin your seat with your hand intact.
+- **Server-authoritative rules.** The server owns the deck and every hand. Each player only receives their own cards, so nobody can peek or cheat from the browser.
+- **3D table in Three.js.** Cards fly, flip and land on a glowing crimson table with faceted ruby lighting, reflections and rings of light. Action cards rise off the pile as holograms.
+- **House rules that make it fun:**
+  - **Stacking:** answer a +2 with a +2 (or a +4 with a +4) and pass the growing total on.
+  - **7 swaps** your hand with a player you choose. **0 rotates** every hand one seat along.
+  - **Jump-In:** play an identical card out of turn to steal the turn.
+  - Your last-card call happens automatically, and anyone can catch a player who skips it.
+- **Paced for fairness.** The server waits for each card's animation to finish before it accepts the next move, so fast players can't pile moves on top of each other.
+- **Feels good on mobile.** Touch-friendly controls, landscape fullscreen, haptic feedback, sound effects and quick emoji reactions.
+
+## Tech stack
+
+| Layer | What it uses |
+| --- | --- |
+| Server | Node.js, Express, Socket.IO |
+| Game logic | Plain JavaScript (ES modules), no framework, fully unit tested |
+| Client | One HTML file: vanilla JavaScript, Canvas 2D and Three.js |
+| Tests | Node's built-in test runner (`node --test`) |
+| Hosting | Render |
+
+## How it works
+
+```
+server/game.js     Pure game rules: deck, turns, stacking, swaps, Jump-In, pacing.
+                   No networking, so every rule can be tested on its own.
+server/index.js    Rooms, players and Socket.IO events. Sends each player a
+                   private view of the game after every move.
+public/index.html  The whole client: lobby, 3D table, animations, sound.
+```
+
+Each move is a socket event (`play`, `draw`, `color`, `swap`, …). The server checks it against the rules, updates the game and broadcasts a fresh view to every player. The client only animates what changed between two views, so every player sees the same game.
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org) 18 or newer.
+
+```bash
+npm install
+npm start        # http://localhost:3000
+npm test         # run the game-rule tests
+```
+
+To play on the same Wi-Fi, open `http://<your-computer-ip>:3000` on each device. One player creates a room and the others join with its code.
+
+## Credits
+
+- Sound effects: [Casino Audio by Kenney](https://kenney.nl), CC0 licence.
+- 3D rendering: [Three.js](https://threejs.org).
+
+---
+
+Built by **Lasha Zhizhiashvili**.
