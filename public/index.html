@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Card night</title>
+<meta name="theme-color" content="#6e0c06">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Card night">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Archivo+Black&family=Cabin:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -239,11 +242,28 @@ body{background:radial-gradient(ellipse 60% 55% at 8% 6%,#6c0508 0,transparent 7
 .hud.on .frame::before{width:320%!important;background:repeating-conic-gradient(rgba(255,236,120,1) 0 6deg,transparent 6deg 18deg)!important}
 
 /* ---- mobile-style layout ---- */
-.rotbar{display:none;position:fixed;left:50%;bottom:calc(22vh + env(safe-area-inset-bottom));translate:-50% 0;z-index:70;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:999px;background:rgba(20,6,6,.86);border:2px solid rgba(255,255,255,.45);font:400 .95rem var(--disp);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.rotbar i{font-style:normal;display:inline-block;animation:turn 2.2s ease-in-out infinite}
-.rotbar button{border:0;border-radius:999px;font:400 .9rem var(--disp);padding:5px 12px;cursor:pointer;background:var(--yellow);color:var(--ink)}
-.rotbar button.x{background:rgba(255,255,255,.18);color:#fff;padding:5px 10px}
-@media (orientation:portrait) and (max-width:900px){body.tbl:not(.rotx) .rotbar{display:flex}}
+/* phones held upright: a turn-your-phone screen in the middle. Only while the page is really in front,
+   so it never covers the app preview in the phone's recent-apps view */
+#rotp{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 45%,rgba(120,12,6,.93),rgba(30,2,2,.97));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.rotshow #rotp{display:flex}
+#rotp .ph{width:74px;height:124px;border:6px solid #fff;border-radius:16px;position:relative;box-shadow:0 0 30px rgba(255,210,74,.55);animation:rotph 2.4s ease-in-out infinite}
+#rotp .ph::before{content:'';position:absolute;left:50%;top:6px;translate:-50% 0;width:22px;height:5px;border-radius:3px;background:#fff}
+#rotp .ph::after{content:'↻';position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;color:#ffd24a}
+@keyframes rotph{0%,20%{rotate:0deg}55%,85%{rotate:-90deg}100%{rotate:0deg}}
+#rotp h2{font:400 1.9rem var(--disp);margin:6px 0 0;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+#rotp p{margin:0;color:#ffd9c9;max-width:300px}
+#rotp .go{font:400 1.3rem var(--disp);padding:12px 30px;border:0;border-radius:14px;background:var(--yellow);color:var(--ink);box-shadow:0 5px 0 #a8791a;cursor:pointer}
+#rotp .skip{background:none;border:0;color:#ffd9c9;text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer;margin-top:4px}
+#iostip{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));translate:-50% 0;z-index:70;display:none;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 8px 7px 14px;border-radius:999px;background:rgba(20,6,6,.9);border:2px solid #ffd24a;color:#fff;font-size:.85rem}
+#iostip.on{display:flex}#iostip button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:4px 9px;cursor:pointer}
+/* phones: the menu's settings button becomes a round glowing button, and the page starts below it so it covers nothing */
+.phone body:not(.tbl) #mute{padding:0;width:54px;height:54px;justify-content:center;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+.phone body:not(.tbl) #mute span{display:none}
+.phone body:not(.tbl) #app{padding-top:68px}
+/* phones in a game: smaller round buttons tucked into the corner */
+.phone .tbl #mute{width:38px;height:38px;top:6px;right:6px}.phone .tbl #mute b{font-size:1.15rem}
+.phone .tbl #leave{height:38px;width:38px;padding:0;top:6px;right:50px;font-size:1.1rem;overflow:hidden;white-space:nowrap}
+.phone .tbl #leave span{display:none}
 .spot{display:none;position:fixed;top:-12vh;width:26vw;height:95vh;z-index:1;pointer-events:none;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,240,220,.7),rgba(255,230,200,0) 85%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen;opacity:.45}
 .spot.l{left:-4vw;rotate:-32deg}.spot.r{right:-4vw;rotate:32deg}
 
@@ -443,12 +463,13 @@ body{background:radial-gradient(ellipse 60% 55% at 8% 6%,#6c0508 0,transparent 7
 <div class="bg" id="bg"></div><div class="focus" id="focus1"></div><div class="focus" id="focus2"></div>
 <canvas id="c3"></canvas><div class="bg fg" id="fg"></div>
 <div id="flash"></div>
-<div class="rotbar" id="rotbar"><i>📱</i><span>Best played sideways</span><button id="rotgo">Rotate</button><button class="x" id="rotx" aria-label="Dismiss">✕</button></div>
+<div id="rotp" role="dialog" aria-label="Turn your phone sideways"><div class="ph"></div><h2>Turn your phone sideways</h2><p id="rotmsg">Card night is played with the phone on its side.</p><button class="go" id="rotgo">Rotate</button><button class="skip" id="rotx">Play upright anyway</button></div>
+<div id="iostip"><span>Full screen on iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>, then open it from there.</span><button id="iosx" aria-label="Dismiss">✕</button></div>
 <div class="spot l"></div><div class="spot r"></div>
 <main id="app"></main>
 <button id="mute" aria-label="Settings"><b>⚙</b><span>Settings</span></button>
 <div id="setp" role="dialog" aria-label="Settings"></div>
-<button id="leave" aria-label="Leave the game">🚪 Leave</button>
+<button id="leave" aria-label="Leave the game">🚪<span> Leave</span></button>
 <div id="leavep" role="alertdialog" aria-label="Leave the game?"><div class="box"><h2>Leave the game?</h2><p>Are you sure you want to leave? You can't come back to this match.</p><div class="row"><button class="btn alt" id="leaveNo">No</button><button class="btn" id="leaveYes">Yes</button></div></div></div>
 <div id="toast" role="status"></div>
 <script src="/socket.io/socket.io.js"></script>
@@ -638,19 +659,35 @@ socket.on('react',({pid:who,i})=>{
   setTimeout(()=>b.remove(),2600);
 });
 addEventListener('pointerdown',e=>{if(emoOpen&&!e.target.closest('#emopick,#emo')){emoOpen=false;if(state&&state.game)renderTable()}});
-if(store.get('rotx')==='1')document.body.classList.add('rotx');
-document.getElementById('rotx').onclick=()=>{store.set('rotx','1');document.body.classList.add('rotx')};
+/* rotate screen + full screen on phones */
+const IOS=/iP(hone|od|ad)/.test(navigator.platform)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)||/iPhone|iPad|iPod/.test(navigator.userAgent);
+const STANDALONE=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
+const canFS=!!document.documentElement.requestFullscreen&&!IOS;
+const portrait=matchMedia('(orientation:portrait)');
+let rotSkip=tabStore.get('rotx')==='1',blurred=false;
+addEventListener('blur',()=>{blurred=true;rotCheck()});addEventListener('focus',()=>{blurred=false;rotCheck()});
+function rotCheck(){
+  /* shown only while the page is in front: hidden in the recent-apps / tab switcher view */
+  const front=!document.hidden&&!blurred;
+  document.body.classList.toggle('rotshow',PHONE&&portrait.matches&&!rotSkip&&front);
+  document.getElementById('iostip').classList.toggle('on',IOS&&PHONE&&!STANDALONE&&!portrait.matches&&front&&store.get('iosx')!=='1');
+}
+function goFull(){const el=document.documentElement;if(!canFS||document.fullscreenElement)return Promise.resolve();return el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
+if(IOS){document.getElementById('rotgo').style.display='none';document.getElementById('rotmsg').textContent='Card night is played with the phone on its side. Check that rotation lock is off.'}
+/* Android: a tap goes full screen and turns the screen sideways by itself */
 document.getElementById('rotgo').onclick=async()=>{
-  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');document.body.classList.add('rotx')}
-  catch{toast('Turn your phone sideways (check that rotation lock is off)')}
-};
-/* phones held sideways: the first tap goes fullscreen, so the browser's address bar stops covering the top of the table.
-   Browsers only allow fullscreen from a tap, so it can't happen the moment the phone turns. */
-addEventListener('pointerdown',()=>{
-  const el=document.documentElement;
-  if(document.fullscreenElement||!el.requestFullscreen||!matchMedia('(pointer:coarse) and (orientation:landscape)').matches)return;
-  el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-},true);
+  try{await goFull();await screen.orientation.lock('landscape')}catch{toast('Turn your phone sideways (check that rotation lock is off)')}};
+document.getElementById('rotx').onclick=()=>{rotSkip=true;tabStore.set('rotx','1');rotCheck()};
+document.getElementById('iosx').onclick=()=>{store.set('iosx','1');rotCheck()};
+['resize','orientationchange','pageshow','pagehide','visibilitychange'].forEach(k=>addEventListener(k,rotCheck));document.addEventListener('visibilitychange',rotCheck);
+portrait.addEventListener&&portrait.addEventListener('change',()=>{rotCheck();
+  /* turned sideways: go full screen at once. Browsers allow it only shortly after a tap, so if it is refused the next tap does it */
+  if(!portrait.matches&&PHONE)goFull()});
+rotCheck();
+/* phones held sideways: any tap goes full screen too, in case turning the phone was not enough */
+addEventListener('pointerdown',()=>{if(PHONE&&!portrait.matches)goFull()},true);
+/* leaving full screen frees the rotation again */
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)try{screen.orientation.unlock()}catch{}});
 /* Leave: asks first; Yes gives up the seat and goes back to the menu */
 {const lp=document.getElementById('leavep');document.getElementById('leave').onclick=()=>lp.classList.add('on');
   document.getElementById('leaveNo').onclick=()=>lp.classList.remove('on');lp.onclick=e=>{if(e.target===lp)lp.classList.remove('on')};
