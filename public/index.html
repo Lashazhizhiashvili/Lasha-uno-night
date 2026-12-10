@@ -840,7 +840,7 @@ function renderTable(){
   else if(myTurn)status=g.drawnId!==null?'Play it or pass':'Your turn!';
   else status=`${esc(cur.name)}'s turn`;
   const canDraw=myTurn&&g.drawnId===null,canUno=g.hand.length<=2&&g.status==='playing';
-  const opps=g.players.filter(p=>p.id!==my),m=opps.length,SEATC=['#d8497a','#2a9d8f','#e9a23b','#4a7ad8','#9b59d0'];
+  const opps=oppsOf(g,my),m=opps.length,SEATC=['#d8497a','#2a9d8f','#e9a23b','#4a7ad8','#9b59d0'];
   const jumpable=g.status==='playing'&&g.current!==my&&!g.pending&&g.hand.some(c=>canPlay(g,c));
   const huds=opps.map((p,i)=>{const st=seatAt(m>1?i/(m-1):.5);
     return `<div class="hud pl ${p.id===g.current&&g.status==='playing'?'on':''}" data-pid="${esc(p.id)}" style="left:${st.x}%;top:${st.y}%"><div class="name">${esc(p.name)}${p.saidUno?' <span class="uno">UNO</span>':''}</div><div class="frame" style="--c:${SEATC[i%5]}">${face(p)}<span class="cnt">${p.count}</span><span class="shine"></span><span class="aura"><em></em><em></em><em></em><em></em><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></div>`}).join('');
@@ -876,6 +876,8 @@ const T=THREE,cv=document.getElementById('c3');
 /* seats around the table, left -> top -> right: HUD spot in screen %, card row from (cx,cz) to (bx,bz), row facing ry */
 /* seats like the reference layout: left and right rows angled in toward the pile, the top row centred with its player to the right of it */
 const SEATK=[{x:6.5,y:18,cx:-9.43,cz:4.45,bx:-6.79,bz:1.87,ry:.78},{x:70.7,y:1.8,cx:-2.06,cz:-4.73,bx:2.84,bz:-4.73,ry:0},{x:91.8,y:18,cx:9.32,cz:4.83,bx:6.43,bz:2.51,ry:-.78}];
+/* opponents in turn order starting with the one after me, so play goes round the table: me, left, top, right (clockwise seen from above) */
+function oppsOf(g,me){const P=g.players,i=P.findIndex(p=>p.id===me);return i<0?P.filter(p=>p.id!==me):P.slice(i+1).concat(P.slice(0,i))}
 function seatAt(t){const u=Math.min(1.999,t*2),i=Math.floor(u),k=u-i,a=SEATK[i],b=SEATK[i+1],o={};for(const key in a)o[key]=a[key]+(b[key]-a[key])*k;return o}
 let slT=0,slP=0,ren,scene,cam,facets,tris=[],facetGeo,rimMats=[],BACK,hov=null,hit=[],labels=[],shk=0,last=0,prevCur=null,seatPos={},dirNow=1;
 const glowCol=new T.Color(HEX.red),glowTarget=new T.Color(HEX.red),cards=new Map(),ray=new T.Raycaster(),mouse=new T.Vector2(),tv=new T.Vector3(),texCache={};
@@ -1730,7 +1732,7 @@ function sync0(g,quiet){
   drawWait=!quiet&&!dealing&&!discards.some(c=>c.id===g.top.id)?DRAWWAIT:!quiet&&now-pickedAt<200?1100:0;
   cards.forEach(o=>{o.used=false;o.onPile=false});
   labels.forEach(l=>{scene.remove(l);l.material.map.dispose();l.material.dispose()});labels=[];hit=[];
-  const top=pileTop(),opps=g.players.filter(p=>p.id!==my),m=opps.length,hz=HANDZ;seatPos={};HAND0.z=hz;
+  const top=pileTop(),opps=oppsOf(g,my),m=opps.length,hz=HANDZ;seatPos={};HAND0.z=hz;
   /* each opponent's cards stand in a row along their side of the table, leaning back towards the camera */
   opps.forEach((p,i)=>{
     const st=seatAt(m>1?i/(m-1):.5),pi=g.players.indexOf(p),dx=st.bx-st.cx,dz=st.bz-st.cz,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
@@ -1788,6 +1790,8 @@ function startSwap(g,delay){
   const ls=g.lastSwap;if(!ls||ls.seq===swapSeen)return;swapSeen=ls.seq;if(!ren)return;
   const t0=performance.now()+delay,owner={};ls.moves.forEach(([f,t])=>owner[f]=t);
   cards.forEach((o,key)=>{let from=null;
+    /* the 0 I just played stays out of it: it flies to the pile, not on with my hand */
+    if(key==='c'+g.top.id)return;
     if(o.hand)from=state.youId;else if(key[0]==='o')from=Object.keys(owner).find(id=>key.startsWith('o'+id)&&/^\d+$/.test(key.slice(id.length+1)))??null;
     if(from==null||owner[from]==null||from===owner[from])return;
     cards.delete(key);if(o.r){reflG.remove(o.r)}o.sh.visible=false;o.fly=null;
