@@ -1,4 +1,4 @@
-# Card night
+# Lasha Night
 
 **A real-time multiplayer card game for friends, played on a 3D table right in the browser.**
 

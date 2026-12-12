@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Card night</title>
+<title>Lasha Night</title>
 <meta name="theme-color" content="#6e0c06">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Card night">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lasha Night">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Archivo+Black&family=Cabin:wght@700&display=swap" rel="stylesheet">
@@ -42,14 +42,14 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
 .games{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(100%,760px);margin:0 auto}
 .game{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px 20px;border:3px solid rgba(255,255,255,.14);border-radius:22px;background:rgba(20,6,6,.7);color:#fff;cursor:pointer;font:inherit;box-shadow:0 18px 40px rgba(0,0,0,.4);transition:transform .15s,border-color .15s}
 .game:hover,.game:focus-visible{transform:translateY(-5px);border-color:var(--yellow);outline:none}.game:active{transform:translateY(-1px)}
-.game h2{font:400 clamp(1.7rem,4.5vw,2.4rem)/1 var(--disp);margin:6px 0 0;text-shadow:0 4px 0 rgba(0,0,0,.35)}.game p{margin:0;color:#ffd9c9;font-size:.95rem}
+.game h2{font:400 clamp(2.4rem,6.5vw,3.6rem)/1 var(--disp);margin:8px 0 0;text-shadow:0 4px 0 rgba(0,0,0,.35)}.game p{margin:0;color:#ffd9c9;font-size:.95rem}
 .game .art{position:relative;width:100%;height:clamp(120px,24vw,170px)}
 .game .art img{position:absolute;left:50%;top:6px;width:clamp(58px,11vw,84px);aspect-ratio:1/1.53;margin-left:calc(clamp(58px,11vw,84px)/-2);translate:var(--x) 0;rotate:var(--r);border-radius:6%/3.9%;box-shadow:0 10px 18px rgba(0,0,0,.45)}
 .jk{position:absolute;left:50%;top:6px;width:clamp(58px,11vw,84px);aspect-ratio:1/1.53;translate:calc(-50% + var(--x)) 0;rotate:var(--r);border-radius:8px;background:#151018;border:3px solid #fff;box-shadow:0 10px 18px rgba(0,0,0,.45);display:grid;place-items:center;font:400 clamp(1.6rem,3.6vw,2.4rem)/1 var(--disp);color:var(--c)}
 .jk::after{content:'JOKER';position:absolute;left:6%;top:8%;writing-mode:vertical-rl;font-size:.32em;letter-spacing:.08em;color:var(--c)}
 .soon{position:absolute;top:12px;right:12px;font:400 .95rem var(--disp);padding:4px 10px;border-radius:999px;background:#7a4ad8;color:#fff;rotate:6deg;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .game.shake{animation:wiggle .45s}
-/* card night menu: the room panel with the leaderboard beside it */
+/* Lasha Night menu: the room panel with the leaderboard beside it */
 .homegrid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start;width:min(100%,900px);margin:0 auto}
 .homegrid>.panel{margin:0;flex:1 1 300px;max-width:430px}.homegrid>.lb{max-width:380px}
 /* back buttons (All games / Leave room): a gold-rimmed pill in the top left, a match for the Settings button */
@@ -68,7 +68,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
 .lbl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbl .w{font:400 1.15rem var(--disp);color:var(--yellow)}.lbl .w small{font:400 .75rem system-ui,sans-serif;color:#ffd9c9;margin-left:3px}
 .lbl .empty{justify-content:center;color:#ffd9c9;background:none}
 @media (max-width:560px){.games{grid-template-columns:1fr}}
-@media (max-height:520px){.game{padding:12px 12px 14px;gap:2px}.game .art{height:96px}.game .art img,.jk{width:54px}.game .art img{margin-left:-27px}.game h2{font-size:1.6rem;margin-top:2px}}
+@media (max-height:520px){.game{padding:12px 12px 14px;gap:2px}.game .art{height:96px}.game .art img,.jk{width:54px}.game .art img{margin-left:-27px}.game h2{font-size:2.2rem;margin-top:4px}}
 .btn.alt{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.4)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -494,7 +494,7 @@ body.rotshow #rotp{display:flex}
 <div class="bg" id="bg"></div><div class="focus" id="focus1"></div><div class="focus" id="focus2"></div>
 <canvas id="c3"></canvas><div class="bg fg" id="fg"></div>
 <div id="flash"></div>
-<div id="rotp" role="dialog" aria-label="Turn your phone sideways"><div class="ph"></div><h2>Turn your phone sideways</h2><p id="rotmsg">Card night is played with the phone on its side.</p><button class="go" id="rotgo">Rotate</button><button class="skip" id="rotx">Play upright anyway</button></div>
+<div id="rotp" role="dialog" aria-label="Turn your phone sideways"><div class="ph"></div><h2>Turn your phone sideways</h2><p id="rotmsg">Lasha Night is played with the phone on its side.</p><button class="go" id="rotgo">Rotate</button><button class="skip" id="rotx">Play upright anyway</button></div>
 <div id="iostip"><span>Full screen on iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>, then open it from there.</span><button id="iosx" aria-label="Dismiss">✕</button></div>
 <div class="spot l"></div><div class="spot r"></div>
 <main id="app"></main>
@@ -704,7 +704,7 @@ function rotCheck(){
   document.getElementById('iostip').classList.toggle('on',IOS&&PHONE&&!STANDALONE&&!portrait.matches&&front&&store.get('iosx')!=='1');
 }
 function goFull(){const el=document.documentElement;if(!canFS||document.fullscreenElement)return Promise.resolve();return el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
-if(IOS){document.getElementById('rotgo').style.display='none';document.getElementById('rotmsg').textContent='Card night is played with the phone on its side. Check that rotation lock is off.'}
+if(IOS){document.getElementById('rotgo').style.display='none';document.getElementById('rotmsg').textContent='Lasha Night is played with the phone on its side. Check that rotation lock is off.'}
 /* Android: a tap goes full screen and turns the screen sideways by itself */
 document.getElementById('rotgo').onclick=async()=>{
   try{await goFull();await screen.orientation.lock('landscape')}catch{toast('Turn your phone sideways (check that rotation lock is off)')}};
@@ -809,16 +809,16 @@ function render(){
   if(!state.game)return renderLobby();
   renderTable();
 }
-/* the menu starts on the game picker; a room link or a sign-in coming back goes straight to Card night */
+/* the menu starts on the game picker; a room link or a sign-in coming back goes straight to Lasha Night */
 let homeView=urlRoom||new URLSearchParams(location.search).has('play')?'card':'pick',acct=null,board=null;
 {const q=new URLSearchParams(location.search);if(q.get('signin')==='failed')setTimeout(()=>toast('Sign-in did not work. Try again.'),300);
   if(q.has('play')||q.has('signin')){q.delete('play');q.delete('signin');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
 function renderHome(){if(homeView==='pick')return renderPicker();renderCardHome()}
 function renderPicker(){
-  app.innerHTML=`<h1>Card night</h1>
+  app.innerHTML=`<h1>Lasha Night</h1>
   <div class="games">
-    <button class="game" id="g-card" aria-label="Play Card night"><div class="art">${HOMEFAN.map((c,i)=>`<img alt="" src="${faceURL(c)}" style="--r:${(i-1.5)*13}deg;--x:${(i-1.5)*34}px">`).join('')}</div><h2>Card night</h2><p>Match colours and numbers, stack the +2s</p></button>
-    <button class="game" id="g-joker" aria-label="Joker, coming soon"><span class="soon">Soon</span><div class="art"><span class="jk" style="--r:-12deg;--x:-30px;--c:#e23b3b">★</span><span class="jk" style="--r:10deg;--x:30px;--c:#ffd24a">★</span></div><h2>Joker</h2><p>Coming soon</p></button>
+    <button class="game" id="g-card" aria-label="Play Lasha Night"><div class="art">${HOMEFAN.map((c,i)=>`<img alt="" src="${faceURL(c)}" style="--r:${(i-1.5)*13}deg;--x:${(i-1.5)*34}px">`).join('')}</div><h2>Lasha Night</h2></button>
+    <button class="game" id="g-joker" aria-label="Joker, coming soon"><div class="art"><span class="jk" style="--r:-12deg;--x:-30px;--c:#e23b3b">★</span><span class="jk" style="--r:10deg;--x:30px;--c:#ffd24a">★</span></div><h2>Joker</h2></button>
   </div>`;
   document.getElementById('g-card').onclick=()=>{homeView='card';renderHome()};
   const j=document.getElementById('g-joker');j.onclick=()=>{toast('Joker is coming soon');j.classList.remove('shake');void j.offsetWidth;j.classList.add('shake')};
@@ -842,7 +842,7 @@ async function loadLB(){
   paintLB()}
 function renderCardHome(){
   app.innerHTML=`<button class="back" id="back"><b>←</b>All games</button><div class="home-fan">${HOMEFAN.map((c,i)=>`<img alt="" data-i="${i}" src="${faceURL(c)}" style="--n:${i};--r:${(i-1.5)*14}deg;--x:${(i-1.5)*46}px">`).join('')}</div>
-  <h1>Card night</h1>
+  <h1>Lasha Night</h1>
   <div class="homegrid"><div class="panel">
     <label for="name">Your name</label>
     <input id="name" maxlength="16" value="${esc(store.get('name')||'')}" autocomplete="nickname">
