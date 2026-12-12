@@ -884,7 +884,7 @@ const playable=(g,c)=>{
 /* the last card's animation is still playing here */
 function animBusy(){return performance.now()<holdUntil||performance.now()<dealUntil||stateQ.length>0||performance.now()<topAt+LAND+300}
 /* when it ends, my playable cards light up again */
-function wakeAfterAnim(){clearTimeout(wakeAfterAnim.t);const w=Math.max(holdUntil,dealUntil,topAt+LAND+300)-performance.now();if(w>0&&state&&state.game)wakeAfterAnim.t=setTimeout(()=>{if(state&&state.game&&document.body.classList.contains('tbl'))renderTable()},w+30)}
+function wakeAfterAnim(){clearTimeout(wakeAfterAnim.t);const w=Math.max(holdUntil,dealUntil,topAt+LAND+300)-performance.now();if(w>0&&state&&state.game)wakeAfterAnim.t=setTimeout(()=>{if(state&&state.game&&document.body.classList.contains('tbl')){renderTable();wakeAfterAnim()}},w+30)}
 function playFlow(c){
   if(animBusy())return;
   socket.emit('play',{cardId:c.id});
@@ -1784,7 +1784,9 @@ const DRAWSTEP=230,DRAWWAIT=1200;let drawWait=0;
    (drawing the card pictures) pushes the whole deal later, so the sound and the cards stay together */
 let tableReady=false,readyFrames=0;
 function sync(g,quiet){const was=dealt,t0=performance.now();sync0(g,quiet);
-  if(!was&&dealt){const lag=performance.now()-t0;if(lag>8){cards.forEach(o=>{if(o.fly&&o.fly.t0>=t0)o.fly.t0+=lag});dealUntil+=lag}beep('shuffle')}}
+  if(!was&&dealt){const lag=performance.now()-t0;if(lag>8){cards.forEach(o=>{if(o.fly&&o.fly.t0>=t0)o.fly.t0+=lag});dealUntil+=lag}beep('shuffle')}
+  /* my playable cards are worked out while the deal is still running, so look again once it is over */
+  wakeAfterAnim()}
 function sync0(g,quiet){
   const now=performance.now(),my=state.youId,np=g.players.length;spawnN=0;
   const fresh=!quiet&&g.drawCount===108-np*7-1&&g.players.every(p=>p.count===7);
