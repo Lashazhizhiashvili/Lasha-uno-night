@@ -52,7 +52,10 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
 /* card night menu: the room panel with the leaderboard beside it */
 .homegrid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start;width:min(100%,900px);margin:0 auto}
 .homegrid>.panel{margin:0;flex:1 1 300px;max-width:430px}.homegrid>.lb{max-width:380px}
-.back{background:none;border:0;color:#ffd9c9;font:inherit;cursor:pointer;padding:4px 2px;margin:0 auto 6px;display:block;width:min(100%,900px);text-align:left}.back:hover{color:#fff}
+/* back buttons (All games / Leave room): a gold-rimmed pill in the top left, a match for the Settings button */
+.back{position:fixed;top:12px;left:12px;z-index:15;display:flex;align-items:center;gap:6px;border:3px solid #ffd24a;border-radius:999px;padding:8px 20px 8px 14px;background:rgba(20,6,6,.88);color:#fff;font:400 1.35rem var(--disp);cursor:pointer;box-shadow:0 0 14px rgba(255,210,74,.4);transition:transform .12s,box-shadow .12s}
+.back b{font-size:1.1em;line-height:1}.back:hover{transform:translateY(-2px);box-shadow:0 0 20px rgba(255,210,74,.65)}.back:active{transform:translateY(1px)}
+.phone .back{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));font-size:1.1rem;padding:6px 14px 6px 10px}
 .lb h2{font:400 1.7rem/1 var(--disp);margin:0 0 12px;text-align:center}
 .acct{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12)}.acct .hint{color:#ffd9c9;font-size:.92rem;text-align:center}
 .acct .me{display:flex;align-items:center;gap:10px}.acct .me img,.acct .me .pi,.lbl img,.lbl .pi{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;background:#7a4ad8;display:grid;place-items:center;font:400 1rem var(--disp)}
@@ -838,7 +841,7 @@ async function loadLB(){
   catch{acct=acct||{providers:{}};board=board||[]}
   paintLB()}
 function renderCardHome(){
-  app.innerHTML=`<button class="back" id="back">← All games</button><div class="home-fan">${HOMEFAN.map((c,i)=>`<img alt="" data-i="${i}" src="${faceURL(c)}" style="--n:${i};--r:${(i-1.5)*14}deg;--x:${(i-1.5)*46}px">`).join('')}</div>
+  app.innerHTML=`<button class="back" id="back"><b>←</b>All games</button><div class="home-fan">${HOMEFAN.map((c,i)=>`<img alt="" data-i="${i}" src="${faceURL(c)}" style="--n:${i};--r:${(i-1.5)*14}deg;--x:${(i-1.5)*46}px">`).join('')}</div>
   <h1>Card night</h1>
   <div class="homegrid"><div class="panel">
     <label for="name">Your name</label>
@@ -858,7 +861,7 @@ function renderCardHome(){
 }
 function renderLobby(){
   const host=state.hostId===state.youId;
-  app.innerHTML=`<h1>Waiting for players</h1>
+  app.innerHTML=`<button class="back" id="back"><b>←</b>Leave room</button><h1>Waiting for players</h1>
   <div class="panel">
     <div class="tiles" aria-label="Room code ${esc(state.code)}">${[...state.code].map((ch,i)=>`<span class="tile" style="--n:${i};--c:${HEXV[i%4]}">${esc(ch)}</span>`).join('')}</div>
     <div class="row" style="justify-content:center;margin-bottom:18px"><button class="btn alt" id="copy">Copy invite link</button></div>
@@ -867,6 +870,7 @@ function renderLobby(){
   </div>`;
   document.getElementById('copy').onclick=async()=>{const u=`${location.origin}/?room=${state.code}`;try{await navigator.clipboard.writeText(u);toast('Invite link copied')}catch{toast(u)}};
   const b=document.getElementById('start');if(b)b.onclick=()=>socket.emit('start');
+  document.getElementById('back').onclick=()=>{homeView='card';socket.emit('leave')};
 }
 /* playable by the rules; canPlay also waits for the last card's animation to finish */
 const canPlay=(g,c)=>!animBusy()&&playable(g,c);
