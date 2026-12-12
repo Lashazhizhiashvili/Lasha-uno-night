@@ -38,6 +38,34 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:3px solid #8a3a2e;b
 input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .btn{font:400 1.2rem var(--disp);padding:11px 22px;border:0;border-radius:14px;cursor:pointer;background:var(--yellow);color:var(--ink);box-shadow:0 5px 0 #a8791a;transition:transform .08s,box-shadow .08s}
 .btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #a8791a}
+/* game picker */
+.games{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(100%,760px);margin:0 auto}
+.game{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px 20px;border:3px solid rgba(255,255,255,.14);border-radius:22px;background:rgba(20,6,6,.7);color:#fff;cursor:pointer;font:inherit;box-shadow:0 18px 40px rgba(0,0,0,.4);transition:transform .15s,border-color .15s}
+.game:hover,.game:focus-visible{transform:translateY(-5px);border-color:var(--yellow);outline:none}.game:active{transform:translateY(-1px)}
+.game h2{font:400 clamp(1.7rem,4.5vw,2.4rem)/1 var(--disp);margin:6px 0 0;text-shadow:0 4px 0 rgba(0,0,0,.35)}.game p{margin:0;color:#ffd9c9;font-size:.95rem}
+.game .art{position:relative;width:100%;height:clamp(120px,24vw,170px)}
+.game .art img{position:absolute;left:50%;top:6px;width:clamp(58px,11vw,84px);aspect-ratio:1/1.53;margin-left:calc(clamp(58px,11vw,84px)/-2);translate:var(--x) 0;rotate:var(--r);border-radius:6%/3.9%;box-shadow:0 10px 18px rgba(0,0,0,.45)}
+.jk{position:absolute;left:50%;top:6px;width:clamp(58px,11vw,84px);aspect-ratio:1/1.53;translate:calc(-50% + var(--x)) 0;rotate:var(--r);border-radius:8px;background:#151018;border:3px solid #fff;box-shadow:0 10px 18px rgba(0,0,0,.45);display:grid;place-items:center;font:400 clamp(1.6rem,3.6vw,2.4rem)/1 var(--disp);color:var(--c)}
+.jk::after{content:'JOKER';position:absolute;left:6%;top:8%;writing-mode:vertical-rl;font-size:.32em;letter-spacing:.08em;color:var(--c)}
+.soon{position:absolute;top:12px;right:12px;font:400 .95rem var(--disp);padding:4px 10px;border-radius:999px;background:#7a4ad8;color:#fff;rotate:6deg;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.game.shake{animation:wiggle .45s}
+/* card night menu: the room panel with the leaderboard beside it */
+.homegrid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start;width:min(100%,900px);margin:0 auto}
+.homegrid>.panel{margin:0;flex:1 1 300px;max-width:430px}.homegrid>.lb{max-width:380px}
+.back{background:none;border:0;color:#ffd9c9;font:inherit;cursor:pointer;padding:4px 2px;margin:0 auto 6px;display:block;width:min(100%,900px);text-align:left}.back:hover{color:#fff}
+.lb h2{font:400 1.7rem/1 var(--disp);margin:0 0 12px;text-align:center}
+.acct{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12)}.acct .hint{color:#ffd9c9;font-size:.92rem;text-align:center}
+.acct .me{display:flex;align-items:center;gap:10px}.acct .me img,.acct .me .pi,.lbl img,.lbl .pi{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;background:#7a4ad8;display:grid;place-items:center;font:400 1rem var(--disp)}
+.acct .me b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct .me button{background:none;border:0;color:#ffd9c9;cursor:pointer;font:inherit;text-decoration:underline}
+.sso{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;border-radius:12px;border:0;font:600 1rem system-ui,sans-serif;color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.sso svg{width:20px;height:20px;flex:none}.sso.discord{background:#5865F2}.sso.google{background:#fff;color:#222}.sso.off{opacity:.45;cursor:not-allowed}
+.lbl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow:auto}
+.lbl li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
+.lbl .rk{width:26px;text-align:center;font:400 1.15rem var(--disp);color:#ffd9c9}.lbl li:nth-child(1) .rk{color:#ffd24a}.lbl li:nth-child(2) .rk{color:#e3e3ea}.lbl li:nth-child(3) .rk{color:#e3a56b}
+.lbl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbl .w{font:400 1.15rem var(--disp);color:var(--yellow)}.lbl .w small{font:400 .75rem system-ui,sans-serif;color:#ffd9c9;margin-left:3px}
+.lbl .empty{justify-content:center;color:#ffd9c9;background:none}
+@media (max-width:560px){.games{grid-template-columns:1fr}}
+@media (max-height:520px){.game{padding:12px 12px 14px;gap:2px}.game .art{height:96px}.game .art img,.jk{width:54px}.game .art img{margin-left:-27px}.game h2{font-size:1.6rem;margin-top:2px}}
 .btn.alt{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.4)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -778,10 +806,41 @@ function render(){
   if(!state.game)return renderLobby();
   renderTable();
 }
-function renderHome(){
-  app.innerHTML=`<div class="home-fan">${HOMEFAN.map((c,i)=>`<img alt="" data-i="${i}" src="${faceURL(c)}" style="--n:${i};--r:${(i-1.5)*14}deg;--x:${(i-1.5)*46}px">`).join('')}</div>
+/* the menu starts on the game picker; a room link or a sign-in coming back goes straight to Card night */
+let homeView=urlRoom||new URLSearchParams(location.search).has('play')?'card':'pick',acct=null,board=null;
+{const q=new URLSearchParams(location.search);if(q.get('signin')==='failed')setTimeout(()=>toast('Sign-in did not work. Try again.'),300);
+  if(q.has('play')||q.has('signin')){q.delete('play');q.delete('signin');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
+function renderHome(){if(homeView==='pick')return renderPicker();renderCardHome()}
+function renderPicker(){
+  app.innerHTML=`<h1>Card night</h1>
+  <div class="games">
+    <button class="game" id="g-card" aria-label="Play Card night"><div class="art">${HOMEFAN.map((c,i)=>`<img alt="" src="${faceURL(c)}" style="--r:${(i-1.5)*13}deg;--x:${(i-1.5)*34}px">`).join('')}</div><h2>Card night</h2><p>Match colours and numbers, stack the +2s</p></button>
+    <button class="game" id="g-joker" aria-label="Joker, coming soon"><span class="soon">Soon</span><div class="art"><span class="jk" style="--r:-12deg;--x:-30px;--c:#e23b3b">★</span><span class="jk" style="--r:10deg;--x:30px;--c:#ffd24a">★</span></div><h2>Joker</h2><p>Coming soon</p></button>
+  </div>`;
+  document.getElementById('g-card').onclick=()=>{homeView='card';renderHome()};
+  const j=document.getElementById('g-joker');j.onclick=()=>{toast('Joker is coming soon');j.classList.remove('shake');void j.offsetWidth;j.classList.add('shake')};
+}
+const DISCORD_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.5-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>';
+const GOOGLE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3a7.2 7.2 0 0 1-10.8-3.8h-4v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.2 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8Z"/></svg>';
+function lbHTML(){
+  const pv=acct?acct.providers:{},sso=(p,label,icon)=>pv[p]?`<a class="sso ${p}" href="/auth/${p}">${icon}Sign in with ${label}</a>`:`<span class="sso ${p} off" title="Not set up on this server yet">${icon}Sign in with ${label}</span>`;
+  const pic=(u,cls='')=>u.pic?`<img alt="" src="${esc(u.pic)}" referrerpolicy="no-referrer">`:`<span class="pi">${esc((u.name||'?')[0].toUpperCase())}</span>`;
+  const who=!acct?'<div class="hint">Loading…</div>':acct.user?`<div class="me">${pic(acct.user)}<b>${esc(acct.user.name)}</b><button id="signout">Sign out</button></div><div class="hint">Your wins count on the board.</div>`
+    :`<div class="hint">Sign in so your wins count on the board</div>${sso('discord','Discord',DISCORD_SVG)}${sso('google','Google',GOOGLE_SVG)}`;
+  const rows=!board?'<li class="empty">Loading…</li>':board.length?board.map((u,i)=>`<li><span class="rk">${i+1}</span>${pic(u)}<span class="nm">${esc(u.name)}</span><span class="w">${u.wins}<small>${u.wins===1?'win':'wins'}</small></span></li>`).join(''):'<li class="empty">No wins yet. Be the first!</li>';
+  return `<h2>Leaderboard</h2><div class="acct">${who}</div><ol class="lbl" aria-label="Most wins">${rows}</ol>`;
+}
+function paintLB(){const el=document.getElementById('lb');if(!el)return;el.innerHTML=lbHTML();
+  const so=document.getElementById('signout');if(so)so.onclick=async()=>{await fetch('/auth/logout',{method:'POST'}).catch(()=>{});acct={...acct,user:null};paintLB();toast('Signed out')}}
+async function loadLB(){
+  try{const [m,b]=await Promise.all([fetch('/api/me').then(r=>r.json()),fetch('/api/leaderboard').then(r=>r.json())]);acct=m;board=b.top||[];
+    const n=document.getElementById('name');if(acct.user&&n&&!n.value){n.value=acct.user.name.slice(0,16)}}
+  catch{acct=acct||{providers:{}};board=board||[]}
+  paintLB()}
+function renderCardHome(){
+  app.innerHTML=`<button class="back" id="back">← All games</button><div class="home-fan">${HOMEFAN.map((c,i)=>`<img alt="" data-i="${i}" src="${faceURL(c)}" style="--n:${i};--r:${(i-1.5)*14}deg;--x:${(i-1.5)*46}px">`).join('')}</div>
   <h1>Card night</h1>
-  <div class="panel">
+  <div class="homegrid"><div class="panel">
     <label for="name">Your name</label>
     <input id="name" maxlength="16" value="${esc(store.get('name')||'')}" autocomplete="nickname">
     <label>Your picture</label>
@@ -789,7 +848,9 @@ function renderHome(){
     <div style="margin-top:18px"><button class="btn" id="create">Create a room</button></div>
     <label for="code">Or join a friend's room</label>
     <div class="row"><input id="code" maxlength="4" value="${esc(urlRoom||'')}" style="width:130px;text-transform:uppercase" autocomplete="off" placeholder="ABCD"><button class="btn alt" id="join">Join room</button></div>
-  </div>`;
+  </div><div class="panel lb" id="lb">${lbHTML()}</div></div>`;
+  document.getElementById('back').onclick=()=>{homeView='pick';renderHome()};
+  paintLB();loadLB();
   const name=()=>{const v=document.getElementById('name').value.trim();if(!v){toast('Enter your name first');return null}store.set('name',v);return v};
   document.querySelectorAll('.avpick button').forEach(b=>b.onclick=()=>{store.set('avatar',b.dataset.av);document.querySelectorAll('.avpick button').forEach(x=>x.classList.toggle('sel',x===b))});
   document.getElementById('create').onclick=()=>{if(name())socket.emit('create',me())};

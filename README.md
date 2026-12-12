@@ -58,6 +58,18 @@ npm test         # run the game-rule tests
 
 To play on the same Wi-Fi, open `http://<your-computer-ip>:3000` on each device. One player creates a room and the others join with its code.
 
+## Sign-in and leaderboard
+
+Players can sign in with Discord or Google. Every finished game counts for each signed-in player, and the winner gets a win on the leaderboard. A sign-in button appears only when its keys are set as environment variables:
+
+| Variable | What it is |
+| --- | --- |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | From an app at discord.com/developers. Add the redirect `https://<your-site>/auth/discord/callback`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From an OAuth client (Web application) in Google Cloud Console. Add the redirect `https://<your-site>/auth/google/callback`. |
+| `SESSION_SECRET` | Any long random string. It keeps players signed in across restarts. |
+| `PUBLIC_URL` | Optional, e.g. `https://lasha-uno.onrender.com`. Used to build the redirect addresses. |
+| `DATABASE_URL` | Optional Postgres connection string. Without it, wins are saved to `server/data/leaderboard.json`. That's fine locally, but hosts like Render wipe that file on every deploy. |
+
 ## Credits
 
 - Sound effects: [Casino Audio by Kenney](https://kenney.nl), CC0 licence.

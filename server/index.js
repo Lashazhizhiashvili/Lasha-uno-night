@@ -4,9 +4,14 @@ import { Server } from 'socket.io';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as G from './game.js';
+import { makeStore } from './store.js';
+import { mountAccounts, userFromCookie } from './accounts.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+const store = await makeStore();
+console.log('Leaderboard storage:', store.kind);
+mountAccounts(app, store);
 app.use(express.static(path.join(__dirname, '..', 'public')));
 const http = createServer(app);
 const io = new Server(http);
@@ -41,11 +46,23 @@ function broadcast(room) {
   }
 }
 
+// When a game has just ended, count it for every signed-in player who was dealt in, and the win for the winner
+function recordIfFinished(room) {
+  const g = room.game;
+  if (!g || g.status !== 'finished' || g.recorded) return;
+  g.recorded = true;
+  const accounts = g.accounts || {};
+  const users = [...new Map(Object.values(accounts).map((u) => [u.uid, u])).values()];
+  if (!users.length) return;
+  store.addResult(users, accounts[g.winner] ? accounts[g.winner].uid : null).catch((e) => console.error('Could not record the result:', e.message));
+}
+
 const REACTIONS = 16; // length of REACTIONS in public/index.html
 const cleanAvatar =(s) => String(s || '').slice(0, 8);
 const cleanName = (s) => String(s || '').trim().slice(0, 16) || 'Player';
 
 io.on('connection', (socket) => {
+  socket.data.user = userFromCookie(socket.handshake.headers.cookie);
   const roomOf = () => rooms.get(socket.data.code);
   const guard = (fn) => (payload = {}) => {
     try {
@@ -59,6 +76,7 @@ io.on('connection', (socket) => {
     }
   };
   const attach = (room, player) => {
+    if (socket.data.user) player.account = socket.data.user;
     player.socketId = socket.id;
     player.connected = true;
     socket.data.code = room.code;
@@ -99,6 +117,7 @@ io.on('connection', (socket) => {
     const here = room.players.filter((p) => p.connected);
     room.game = G.createGame(here.map(({ id, name }) => ({ id, name })));
     room.game.paced = true;
+    room.game.accounts = Object.fromEntries(here.filter((p) => p.account).map((p) => [p.id, p.account]));
     room.game.lockUntil = Date.now() + 350 + here.length * 7 * 115 + 900; // the opening deal
     broadcast(room);
   }));
@@ -107,6 +126,7 @@ io.on('connection', (socket) => {
     const room = roomOf();
     if (!room || !room.game) throw new G.GameError('No game in progress');
     fn(room.game, socket.data.pid, payload);
+    recordIfFinished(room);
     broadcast(room);
   });
 
@@ -127,7 +147,10 @@ io.on('connection', (socket) => {
     socket.leave(room.code);
     const pid = socket.data.pid;
     room.players = room.players.filter((p) => p.id !== pid);
-    if (room.game) G.removePlayer(room.game, pid);
+    if (room.game) {
+      G.removePlayer(room.game, pid);
+      recordIfFinished(room);
+    }
     if (room.hostId === pid && room.players[0]) room.hostId = room.players[0].id;
     if (!room.players.some((p) => p.connected)) rooms.delete(room.code);
     else broadcast(room);
